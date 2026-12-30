@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yen Ting Bai</title>
+  <meta name="description" content="Portfolio of Yen Ting Bai, a visual communication designer from Taiwan.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 中文：思源黑體細體（Noto Sans TC 300）。Archivo Black 只在沒有 Arial Black 的裝置上當替代 -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300&family=Archivo+Black&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home" data-page="">
+
+  <!-- 選單由 js/menu.js 產生 -->
+  <header class="menu" id="menu"></header>
+  <script src="js/menu.js"></script>
+
+  <main>
+    <h1 class="sr">Yen Ting Bai</h1>
+    <section class="bend" id="bend">
+      <div class="bend-view">
+        <canvas role="img" aria-label="A straight line bends into the letter B and clips a stack of projects."></canvas>
+        <!-- 貼在線上的字畫在 canvas 裡，內容和時間在 js/home.js 的 WORDS；這段給螢幕閱讀器和搜尋引擎 -->
+        <p class="sr">Yen Ting Bai <span lang="zh-Hant">白彥庭</span> designs key visuals, print and websites, and studies visual communication design at National Taiwan University of Arts.</p>
+        <svg class="big-clip back" viewBox="-126 -161 246 322" aria-hidden="true"><use href="#b"/></svg>
+        <ol class="sheets" id="sheets"></ol>
+        <svg class="big-clip front" viewBox="-126 -161 246 322" aria-hidden="true"><use href="#b-front"/></svg>
+        <p class="tag tag-title" id="tag-title"></p>
+        <p class="tag tag-year" id="tag-year"></p>
+        <a class="skip" id="skip" href="projects.html">Skip to projects</a>
+      </div>
+    </section>
+    <section class="more"><a class="big-link" href="projects.html">See all projects</a><a class="big-link" href="about.html">About me</a></section>
+  </main>
+
+  <footer class="foot">
+    <a class="foot-mail" href="mailto:applebai0114@gmail.com">applebai0114@gmail.com</a>
+    <p>Yen Ting Bai <span lang="zh-Hant">白彥庭</span></p>
+  </footer>
+  <script src="data/projects.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/film.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

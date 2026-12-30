@@ -1,0 +1,35 @@
+/* home.css：首頁。一條線凹成 B，再夾住作品（動作在 js/home.js） */
+.home { overflow-x: clip; }
+.bend { position: relative; }
+.bend-view {
+  position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--white);
+}
+.bend-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.skip { position: absolute; right: var(--side); top: 32px; z-index: 6; transition: opacity .2s; border-bottom: 1px solid currentColor; }
+.skip.off { opacity: 0; pointer-events: none; }
+
+/* ---------- 夾在一起的紙 ---------- */
+.sheets { position: absolute; left: 50%; top: var(--top); width: var(--w); margin-left: calc(var(--w) / -2); }
+.sheet { position: absolute; inset: 0 0 auto; visibility: hidden; will-change: transform; }
+.sheet a { display: block; height: calc(var(--w) * var(--shape)); background: var(--gray-1); }
+.sheet img { height: 100%; object-fit: cover; background: var(--gray-1); }
+.big-clip { position: absolute; left: 0; top: 0; width: 246px; height: 322px; transform-origin: 0 0; pointer-events: none; visibility: hidden; }
+.big-clip.front { z-index: 5; }
+
+/* ---------- 作品名稱在左，年份在右 ---------- */
+.tag { position: absolute; z-index: 1; top: calc(var(--top) + var(--w) * var(--shape) / 2); display: grid; align-items: center; transform: translateY(-50%); font: italic 400 var(--fs)/1.3 var(--text); }
+.tag span { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity .12s, transform .2s; }
+.tag span.on { opacity: 1; transform: none; transition: opacity .2s .1s, transform .35s .08s cubic-bezier(.3, 1.5, .5, 1); }
+.tag-title { left: var(--side); max-width: calc((100vw - var(--w)) / 2 - var(--side) - 20px); }
+.tag-year { right: var(--side); text-align: right; }
+
+/* 平板直放、手機直放：旁邊放不下，名稱和年份移到紙的下面 */
+@media (max-width: 1080px) and (orientation: portrait) {
+  .tag { top: calc(var(--top) + var(--w) * var(--shape) + 18px); transform: none; }
+  .tag-title { left: calc((100vw - var(--w)) / 2); max-width: 70vw; }
+  .tag-year { right: calc((100vw - var(--w)) / 2); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .tag { top: calc(var(--top) + var(--w) * var(--shape) + 14px); }
+}
+@media (max-height: 520px) and (orientation: landscape) { .skip { top: 20px; } }
