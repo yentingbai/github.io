@@ -2,7 +2,7 @@
    pile.js：首頁最下面的一堆迴紋針。
    1. 迴紋針本來就堆在最下面
    2. 滑鼠像磁鐵：移過去先吸到 B，再繼續移動，就一個接一個勾上去，變成一條鏈子
-   3. 鏈子會一直跟著滑鼠，往上滑到作品那邊也不會掉
+   3. 鏈子揮過去會把下面那一堆打散；鏈子會一直跟著滑鼠，往上滑到作品那邊也不會掉
    4. 點一下那堆迴紋針：全部掉落，然後到「關於我」
    手機沒有滑鼠，用手指滑過；手指放開就掉回去，輕點一下就掉落並換頁
    堆疊和碰撞用 js/lib/matter.min.js（Matter.js，MIT 授權）；鏈子是自己算的
@@ -12,7 +12,8 @@
   var AMOUNT = .17;                    // 迴紋針多不多：大約佔這一區面積的幾成
   var MOST = 110;                      // 最多幾個
   var EVERY = 70, WAIT = 110;          // 滑鼠移動多少 px 再勾下一個；兩個之間至少隔多久（毫秒）
-  var LONG = 14;                       // 鏈子最多勾幾個
+  var LONG = 11;                       // 鏈子最多勾幾個
+  var HIT = .42, FAST = 13;            // 鏈子揮到時打得多用力、被打飛的最快速度
   var LINK = .8;                       // 勾在一起時重疊多少（1 = 不重疊）
 
   var S = window.SITE, M = window.Matter, D = window.SHAPES, box = document.getElementById('pile'), cv = box.querySelector('canvas'), g = cv.getContext('2d'), main = box.parentNode;
@@ -46,9 +47,30 @@
     var e = node[node.length - 1]; node.push({ x: e.x, y: e.y + size * LINK, ox: e.ox, oy: e.oy + size * LINK });
     chain.push({ bee: b.bee, x: b.position.x, y: b.position.y + dy, a: b.angle, t: 0 }); S.buzz(6);
   }
+  function knock(dy) {                                     // 鏈子的每一節掃過去，碰到的迴紋針就被打飛
+    var reach = size * .72;
+    node.forEach(function (p, i) {
+      var vx = p.x - p.ox, vy = p.y - p.oy, len = vx * vx + vy * vy; if (!i) { vx = mouse.x - p.x; vy = mouse.y - p.y; len = vx * vx + vy * vy; }
+      clips.forEach(function (b) {
+        var cx = b.position.x, cy = b.position.y + dy, u = len ? Math.max(0, Math.min(1, ((cx - p.x) * vx + (cy - p.y) * vy) / len + (i ? 1 : 0))) : 1;      // 這一格掃過的路上最靠近的地方
+        var sx = p.x + vx * (i ? u - 1 : u), sy = p.y + vy * (i ? u - 1 : u), dx = cx - sx, dyy = cy - sy, d = Math.hypot(dx, dyy) || 1; if (d > reach) return;
+        var deep = (reach - d) / d, speed = Math.sqrt(len);
+        if (speed > 1.5) {
+          var hx = b.velocity.x + (vx - b.velocity.x) * HIT * .6 + dx / d * speed * HIT * .5, hy = b.velocity.y + (vy - b.velocity.y) * HIT * .4 + dyy / d * speed * HIT * .5 - speed * .12, h = Math.hypot(hx, hy), m = h > FAST ? FAST / h : 1;
+          M.Body.setVelocity(b, { x: hx * m, y: hy * m }); M.Body.setAngularVelocity(b, Math.max(-.35, Math.min(.35, b.angularVelocity + (dx * vy - dyy * vx) / (size * size) * .12)));
+        } else M.Body.setVelocity(b, { x: b.velocity.x + dx * deep * .03, y: b.velocity.y + dyy * deep * .03 });
+        if (i) { p.x -= dx * deep * .35; p.y -= dyy * deep * .35; }          // 鏈子也會被頂開，躺在那一堆上面
+      });
+    });
+  }
   function hang() {                                        // 每一格：甩動、垂下、碰到地板就拖著走
     var L = size * LINK, r = box.getBoundingClientRect(), floor = r.bottom - size * .3, i, k;
     for (i = 1; i < node.length; i++) { var p = node[i], vx = (p.x - p.ox) * .965, vy = (p.y - p.oy) * .965; p.ox = p.x; p.oy = p.y; p.x += vx; p.y += vy + 1.1; if (p.y > floor) { p.y = floor; p.ox = p.x - vx * .55; } }
+    if (r.top < innerHeight && r.bottom > 0) knock(r.bottom - z.h);
+    for (i = 0; i < node.length; i++) for (k = i + 2; k < node.length; k++) {          // 鏈子自己不要疊成一團
+      var sx = node[k].x - node[i].x, sy = node[k].y - node[i].y, sd = Math.hypot(sx, sy) || 1, gap = size * .98; if (sd >= gap) continue;
+      var sp = (gap - sd) / sd * .4; if (i) { node[i].x -= sx * sp; node[i].y -= sy * sp; } node[k].x += sx * sp; node[k].y += sy * sp;
+    }
     node[0].x += (mouse.x - node[0].x) * .5; node[0].y += (mouse.y - node[0].y) * .5;
     for (k = 0; k < 14; k++) for (i = 1; i < node.length; i++) {
       var a = node[i - 1], b = node[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - L) / d, w = i === 1 ? 0 : .5;
