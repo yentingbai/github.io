@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
-<body class="home" data-page="">
-
+<body>
   <!-- 選單由 js/menu.js 產生 -->
   <header class="menu" id="menu"></header>
   <script src="js/menu.js"></script>
 
-  <main>
+  <!-- 0.0 首頁：線凹成 B，夾住作品（js/home.js） -->
+  <main class="view" data-view="home" tabindex="-1" hidden>
     <h1 class="sr">Yen Ting Bai</h1>
     <section class="bend" id="bend">
       <div class="bend-view">
@@ -28,13 +28,91 @@
         <p class="sr">Yen Ting Bai <span lang="zh-Hant">白彥庭</span> designs key visuals, print and websites, and studies visual communication design at National Taiwan University of Arts.</p>
         <svg class="big-clip back" viewBox="-126 -161 246 322" aria-hidden="true"><use href="#b"/></svg>
         <ol class="sheets" id="sheets"></ol>
-        <svg class="big-clip front" viewBox="-126 -161 246 322" aria-hidden="true"><use href="#b-front"/></svg>
+        <svg class="big-clip front" viewBox="-126 -161 246 322" aria-hidden="true"><use href="#b-hold"/></svg>
         <p class="tag tag-title" id="tag-title"></p>
         <p class="tag tag-year" id="tag-year"></p>
-        <a class="skip" id="skip" href="projects.html">Skip to projects</a>
+        <a class="skip" id="skip" href="#/">Skip to projects</a>
       </div>
     </section>
-    <section class="more"><a class="big-link" href="projects.html">See all projects</a><a class="big-link" href="about.html">About me</a></section>
+    <section class="more"><a class="big-link" href="#/projects">See all projects</a><a class="big-link" href="#/about">About me</a></section>
+  </main>
+
+  <!-- 1.0 作品總覽（js/projects.js） -->
+  <main class="view wrap" data-view="projects" tabindex="-1" hidden>
+    <h1 class="page-title">Projects</h1>
+    <!-- 分類按鈕由 js/projects.js 依照 data/projects.js 的 category 自動產生 -->
+    <div class="filter" id="filter" role="group" aria-label="Filter by category"></div>
+    <ol class="grid" id="grid"></ol>
+  </main>
+
+  <!-- 1.1 起 作品詳細頁：所有作品共用，內容來自 data/projects.js（js/project.js） -->
+  <main class="view wrap" id="project" data-view="project" tabindex="-1" hidden></main>
+
+  <!-- 2.0 關於我：往下滑，影片就一步一步往前走。文字直接改這裡；每一段出現的時間在 js/about.js -->
+  <main class="view" data-view="about" tabindex="-1" hidden>
+    <h1 class="sr">About Yen Ting Bai</h1>
+    <section class="film" id="film">
+      <div class="film-view">
+        <canvas id="film-canvas" role="img" aria-label="An animation you scroll through. A paperclip is pulled, loops, bends into the letter B, tidies a stack of paper and opens into the character 白."></canvas>
+
+        <!-- 文字先全部收起來，只留互動。想放回來：刪掉這一行最後面、和「文字到這裡」那一行的註解符號
+                <article class="cap" data-step="ordinary">
+          <p class="cap-no">2.1</p>
+          <h2>Ordinary <span lang="zh-Hant">平凡</span></h2>
+          <p>A plain paperclip. Quiet, and easy to overlook at first.</p>
+        </article>
+        <article class="cap" data-step="contrast">
+          <p class="cap-no">2.2</p>
+          <h2>Contrast <span lang="zh-Hant">反差</span></h2>
+          <p>Pull a little closer and it snaps into something else.</p>
+        </article>
+        <article class="cap" data-step="persistent">
+          <p class="cap-no">2.3</p>
+          <h2>Persistent <span lang="zh-Hant">堅持</span></h2>
+          <p>One line that keeps going around and never slows down.</p>
+        </article>
+        <article class="cap" data-step="malleable">
+          <p class="cap-no">2.4</p>
+          <h2>Malleable <span lang="zh-Hant">可塑</span></h2>
+          <p>Every bend can change. The thickness of the wire stays the same.</p>
+        </article>
+        <article class="cap" data-step="distinct">
+          <p class="cap-no">2.5</p>
+          <h2>Distinct <span lang="zh-Hant">特別</span></h2>
+          <p>Everyone flips. I hold my place.</p>
+        </article>
+        <article class="cap" data-step="reliable">
+          <p class="cap-no">2.6</p>
+          <h2>Reliable <span lang="zh-Hant">可靠</span></h2>
+          <p>Bring me the mess and I will put it in order.</p>
+        </article>
+        <article class="cap" data-step="bai">
+          <p class="cap-no">2.7</p>
+          <h2>Bai <span lang="zh-Hant">白</span></h2>
+          <p>Turn the B on its side, open one arm, and it reads 白, my family name.</p>
+        </article>
+                <article class="paper" id="paper">
+          <h2>Yen Ting Bai <span lang="zh-Hant">白彥庭</span></h2>
+          <p class="paper-lead">I study visual communication design at National Taiwan University of Arts. I trained in drawing and illustration through school, and now make key visuals, print and websites. Easy to be around, careful with the work.</p>
+          <dl>
+            <div><dt>Tools</dt><dd>Illustrator, Photoshop, InDesign, Blender, After Effects</dd></div>
+            <div><dt>Also into</dt><dd>Photography, illustration</dd></div>
+            <div><dt>Write to me</dt><dd><a href="mailto:applebai0114@gmail.com">applebai0114@gmail.com</a></dd></div>
+          </dl>
+        </article>
+        <div class="film-end" id="film-end"><a class="big-link" href="#/projects">See the projects</a><a class="big-link" href="mailto:applebai0114@gmail.com">Write to me</a></div>
+        <nav class="rail" id="rail" aria-label="Chapters">
+        <button type="button" data-to="ordinary"><span>2.1</span> Ordinary</button>
+        <button type="button" data-to="contrast"><span>2.2</span> Contrast</button>
+        <button type="button" data-to="persistent"><span>2.3</span> Persistent</button>
+        <button type="button" data-to="malleable"><span>2.4</span> Malleable</button>
+        <button type="button" data-to="distinct"><span>2.5</span> Distinct</button>
+        <button type="button" data-to="reliable"><span>2.6</span> Reliable</button>
+        <button type="button" data-to="bai"><span>2.7</span> Bai</button>
+        </nav>
+        文字到這裡 -->
+      </div>
+    </section>
   </main>
 
   <footer class="foot">
@@ -46,5 +124,9 @@
   <script src="js/film.js"></script>
   <script src="js/main.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/project.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/router.js"></script>
 </body>
 </html>

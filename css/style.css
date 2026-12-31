@@ -38,6 +38,8 @@ img { display: block; width: 100%; height: auto; }
 ol { list-style: none; }
 svg { display: block; fill: currentColor; overflow: visible; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.view:focus { outline: none; }
+[hidden] { display: none !important; }
 .defs { position: absolute; width: 0; height: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .wrap { padding: calc(var(--nav) + 3vh) var(--side) 0; }
@@ -54,18 +56,19 @@ svg { display: block; fill: currentColor; overflow: visible; }
 .lift { position: relative; display: block; }
 .lift::before { content: ""; position: absolute; inset: calc(var(--glyph) * -.45) calc(var(--glyph) * -.6); }   /* 可以按的範圍比圖大 */
 /* 紙的邊緣在 .slot 的下緣：迴紋針後面那一段只有抽到紙邊以上才看得到 */
-.slot { position: absolute; left: -200%; right: -200%; bottom: calc(100% - var(--glyph) * var(--edge)); height: calc(var(--glyph) * 3); overflow: hidden; pointer-events: none; }
-.lift.p { --edge: .152; } .lift.b { --edge: .167; }
-.slot .g { position: absolute; left: 40%; top: calc(var(--glyph) * (3 - var(--edge))); }
+.slot { --edge: .143; position: absolute; inset: 0; clip-path: inset(-300% -300% calc(100% - var(--glyph) * var(--edge)) -300%); pointer-events: none; visibility: hidden; transition: visibility 0s .36s; }   /* 沒滑過去時整段藏好，不會露出來 */
+.slot .g { position: absolute; left: 0; top: 0; }
+.lift.go .slot, .lift:focus-visible .slot { visibility: visible; transition: none; }
 .lift .move { transition: transform .34s cubic-bezier(.45, 0, .25, 1); }
 .lift .front { position: relative; }
 .lift span { position: absolute; left: 100%; bottom: 100%; margin: 0 0 -.1em calc(var(--glyph) * -.42); font: 900 calc(var(--name) * .8)/1 var(--title); white-space: nowrap; opacity: 0; transform: translateX(-8px); transition: opacity .12s, transform .2s; }
 .lift.b span { margin-left: calc(var(--glyph) * -.06); }
-.lift.go .move, .lift:focus-visible .move { transform: translate(calc(var(--glyph) * -.36), calc(var(--glyph) * -.74)) rotate(-25deg); transition: transform .55s cubic-bezier(.3, 1.5, .45, 1); }
+.lift.go .move, .lift:focus-visible .move { transform: translate(calc(var(--glyph) * -.36), calc(var(--glyph) * -.76)) rotate(-25deg); transition: transform .55s cubic-bezier(.3, 1.5, .45, 1); }
 .lift.go span, .lift:focus-visible span { opacity: 1; transform: none; transition: opacity .15s .12s, transform .4s .1s cubic-bezier(.3, 1.6, .5, 1); }
 .lift.still * { transition: none !important; }
 @media (hover: hover) {
-  .lift:hover .move { transform: translate(calc(var(--glyph) * -.36), calc(var(--glyph) * -.74)) rotate(-25deg); transition: transform .55s cubic-bezier(.3, 1.5, .45, 1); }
+  .lift:hover .slot { visibility: visible; transition: none; }
+  .lift:hover .move { transform: translate(calc(var(--glyph) * -.36), calc(var(--glyph) * -.76)) rotate(-25deg); transition: transform .55s cubic-bezier(.3, 1.5, .45, 1); }
   .lift:hover span { opacity: 1; transform: none; transition: opacity .15s .12s, transform .4s .1s cubic-bezier(.3, 1.6, .5, 1); }
 }
 @media (hover: none) {                       /* 手機、平板沒有 hover：字一直在下面，按下去才滑起來 */
@@ -75,6 +78,8 @@ body:not(.about):not(.home) .menu, .menu.solid { background: var(--white); }
 /* 關於我：圖案經過選單後面時，外圍留一圈底色才看得清楚 */
 .about .menu .g { stroke: var(--white); stroke-width: 26; paint-order: stroke; stroke-linejoin: round; }
 .about.dark .menu .g { stroke: var(--black); }
+.about .lift.go .front, .about .lift:focus-visible .front { stroke: none; }
+@media (hover: hover) { .about .lift:hover .front { stroke: none; } }
 .about .menu p, .about .lift span { background: var(--white); padding: 3px 5px; }
 .about.dark .menu p, .about.dark .lift span { background: var(--black); }
 body.dark { background: var(--black); color: var(--white); }
@@ -93,13 +98,11 @@ body.dark { background: var(--black); color: var(--white); }
 /* ---------- 按選單：整個畫面像一張紙滑落（js/menu.js） ---------- */
 .fall-page { position: fixed; left: 0; top: 0; z-index: 200; overflow: hidden; contain: strict; background: var(--white); color: var(--black); will-change: transform; }
 .fall-page::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--black); }
-body.dark .fall-page { background: var(--black); color: var(--white); }
+.fall-page.dark { background: var(--black); color: var(--white); }
 .fall-roll { position: absolute; inset: 0; overflow: hidden; }
 .fall-bar { position: absolute; inset: 0 0 auto; background: var(--white); }
-.fall-next { position: fixed; inset: 0; z-index: 199; width: 100%; height: 100%; border: 0; background: var(--white); visibility: hidden; }
-.fall-next.on { visibility: visible; }
 .falling .menu { z-index: 210; background: none !important; transition: none; }      /* 夾子留在原地，紙從它們後面掉 */
-.falling.dark .menu { mix-blend-mode: difference; }
+.falling.was-dark .menu { color: var(--white); mix-blend-mode: difference; }
 
 .card a:hover h2, .big-link:hover { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
 .more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4vh var(--gap); padding: 16vh var(--side); }
@@ -112,11 +115,11 @@ body.dark .fall-page { background: var(--black); color: var(--white); }
 .filter button:hover, .filter button[aria-pressed="true"] { color: var(--black); }
 .filter button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: calc(var(--fs) * 4) var(--gap); padding: 40px 0 0; }
-.card { position: relative; }
+.card { position: relative; isolation: isolate; }
 .card-paper { position: relative; background: var(--gray-1); padding: 34px 12px 12px; }
 .card img { aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); transition: filter .3s; }
 .card.live img, .card a:focus-visible img { filter: none; }
-.card-clip { position: absolute; left: 50%; top: -14px; height: 58px; width: 44.3px; margin-left: -22px; transform: translateY(-34px); opacity: 0; transition: transform .38s cubic-bezier(.3, 1.9, .5, 1), opacity .08s; }
+.card-clip { position: absolute; left: 50%; top: -8.3px; height: 58px; width: 44.3px; margin-left: -22px; transform: translateY(-34px); opacity: 0; transition: transform .38s cubic-bezier(.3, 1.9, .5, 1), opacity .08s; }
 .card-clip.back { z-index: -1; }
 .card.live .card-clip, .card a:focus-visible .card-clip { transform: none; opacity: 1; }
 @media (hover: hover) { .card a:hover img { filter: none; } .card a:hover .card-clip { transform: none; opacity: 1; } }
@@ -135,8 +138,8 @@ body.dark .fall-page { background: var(--black); color: var(--white); }
 .p-info dt { color: var(--gray-3); }
 .p-text { grid-column: 6 / 12; font-size: clamp(17px, 1.5vw, 40px); line-height: 1.45; max-width: 36em; }
 .p-text p + p { margin-top: 1em; font-size: .8em; line-height: 1.9; }
-.p-images { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
-.p-images .clip { position: absolute; left: 50%; top: -44px; height: 104px; width: 79.5px; margin-left: -40px; }
+.p-images { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+.p-images .clip { position: absolute; left: 50%; top: -12.6px; height: 88px; width: 67.2px; margin-left: -33.6px; }
 .p-images .clip.back { z-index: -1; }
 .p-images figure:first-of-type { border: var(--line); background: var(--white); padding: 76px 14px 14px; }
 .p-next { display: block; margin-top: 16vh; border-top: var(--line); padding-top: 12px; }
@@ -156,18 +159,18 @@ body.dark .fall-page { background: var(--black); color: var(--white); }
 /* 關鍵字：白底黑字的紙條，黑底的時候反過來 */
 .cap { position: absolute; left: 0; bottom: 0; z-index: 3; max-width: min(92vw, calc(var(--cap) * 8)); padding: 18px 28px calc(22px + var(--bar) + env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left)); background: var(--white); color: var(--black); visibility: hidden; transform: scaleX(0); transform-origin: 0 50%; transition: transform .28s cubic-bezier(.5, 0, .2, 1), visibility 0s .28s; }
 .cap.on { visibility: visible; transform: none; transition: transform .38s cubic-bezier(.3, 1.35, .5, 1), visibility 0s; }
-body.dark .cap { background: var(--black); color: var(--white); }
+.dark .cap { background: var(--black); color: var(--white); }
 .cap h2 { font-size: var(--cap); margin: 2px 0 10px -.04em; }
 .cap h2 span { font-size: .3em; margin-left: .15em; }
 .cap p:last-child { font-size: 1.15em; max-width: 32em; }
 .rail { position: absolute; right: var(--gap); top: 50%; z-index: 3; transform: translateY(-50%); display: grid; padding: 8px 10px; background: var(--white); }
-body.dark .rail { background: var(--black); }
+.dark .rail { background: var(--black); }
 .rail button { text-align: left; padding: 3px 0; color: var(--gray-3); }
 .rail button span { margin-right: .4em; }
 .rail button:hover, .rail button.on { color: var(--black); }
-body.dark .rail button { color: #a8a8a8; }
-body.dark .rail button:hover, body.dark .rail button.on { color: var(--white); }
-body.paper-on .rail { opacity: 0; pointer-events: none; }
+.dark .rail button { color: #a8a8a8; }
+.dark .rail button:hover, .dark .rail button.on { color: var(--white); }
+.paper-on .rail { opacity: 0; pointer-events: none; }
 .paper { position: absolute; z-index: 2; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s; color: var(--black); display: flex; flex-direction: column; justify-content: space-between; }
 .paper.on { visibility: visible; opacity: 1; }
 .paper h2 { font-size: clamp(38px, 7.6vw, 220px); }
@@ -192,12 +195,12 @@ body.paper-on .rail { opacity: 0; pointer-events: none; }
 /* 章節目錄變成上方的七小段（平板直放、手機） */
 @media (max-width: 1080px), (max-height: 520px) {
   .rail { top: var(--nav); left: 0; right: 0; transform: none; padding: 0 var(--gap); grid-template-columns: repeat(7, 1fr); gap: 4px; background: none; }
-  body.dark .rail { background: none; }
+  .dark .rail { background: none; }
   .rail button { position: relative; height: 28px; padding: 0; font-size: 0; }
   .rail button::before { content: ""; position: absolute; inset: 6px 0 auto; height: 5px; background: var(--white); border: 1px solid currentColor; }
   .rail button.on::before { background: currentColor; }
-  body.dark .rail button::before { background: var(--black); }
-  body.dark .rail button.on::before { background: currentColor; }
+  .dark .rail button::before { background: var(--black); }
+  .dark .rail button.on::before { background: currentColor; }
 }
 
 /* 平板直放 */
@@ -259,10 +262,8 @@ body.paper-on .rail { opacity: 0; pointer-events: none; }
 }
 
 /* ---------- 換頁和減少動態 ---------- */
-@view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
-  @view-transition { navigation: none; }
 }
 
 /* 關於我：自我介紹那張紙出現時，中間的名字先收起來，不跟夾子疊在一起 */

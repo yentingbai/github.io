@@ -62,7 +62,7 @@
   }
 
   /* ---------- 畫面 ---------- */
-  var sec = document.getElementById('bend'), view = sec.firstElementChild, cv = view.querySelector('canvas'), g = cv.getContext('2d');
+  var sec = document.getElementById('bend'), main = sec.parentNode, view = sec.firstElementChild, cv = view.querySelector('canvas'), g = cv.getContext('2d');
   var clips = view.querySelectorAll('.big-clip'), list = document.getElementById('sheets'), menu = document.getElementById('menu'), skip = document.getElementById('skip');
   var z, sc, cx, cy, size, clipH, clipTop, W, H, cur = null, drawn = null, prev = 0, born = null, clipY = 0, clipV = 0;
   var works = window.HOME.map(function (id) { return window.PROJECTS.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean), sheets = [], shown = -1;
@@ -70,17 +70,18 @@
   works.forEach(function (p, w) {                       // 作品名稱在左邊、年份在右邊；每張圖是一張紙
     names.append(S.el('span', { lang: S.zh(p.title) ? 'zh-Hant' : null }, p.title)); years.append(S.el('span', {}, p.year || p.category));
     (p.home || [[p.cover, p.focus]]).forEach(function (m, n) {
-      var i = sheets.length, a = S.el('a', { href: 'project.html?id=' + p.id }, S.el('img', { src: m[0], alt: p.title + ', picture ' + (n + 1), style: 'object-position:' + (m[1] || '50%') + ' 50%' }));
+      var i = sheets.length, a = S.el('a', { href: '#/project/' + p.id }, S.el('img', { src: m[0], alt: p.title + ', picture ' + (n + 1), style: 'object-position:' + (m[1] || '50%') + ' 50%' }));
       var li = S.el('li', { class: 'sheet' }, a), dir = i % 2 ? 1 : -1; li.style.zIndex = 2; list.append(li);
       sheets.push({ el: li, a: a, work: w, dir: dir, tilt: dir * (7 + (i * 37 % 6)), rest: (i * 53 % 11 - 5) / 9, rot: dir * 9, vel: 0 });
     });
   });
 
   function layout() {
+    if (main.hidden) return;
     z = S.fit(cv); W = z.w; H = z.h; var css = getComputedStyle(view), bar = Math.max(0, H - innerHeight), h = H - bar, tall = W < H;
     sc = tall ? Math.min(W * .56 / 246, h * .5 / 322) : h * .58 / 322; cx = W / 2 + (tall ? 12 : 0); cy = h * .5;
     size = C(H * .025, 15, 34) / sc; if (tall) size = C(W * .037, 13.5, 26) / sc;
-    var probe = S.el('i', { style: 'position:absolute;visibility:hidden;height:var(--clip);width:var(--top)' }); view.append(probe); clipH = probe.offsetHeight; clipTop = probe.offsetWidth - clipH * .134; probe.remove();
+    var probe = S.el('i', { style: 'position:absolute;visibility:hidden;height:var(--clip);width:var(--top)' }); view.append(probe); clipH = probe.offsetHeight; clipTop = probe.offsetWidth - clipH * .143; probe.remove();
     if (document.fonts && !layout.f) { layout.f = 1; document.fonts.load('900 20px "Archivo Black"').then(function () { drawn = null; }, function () {}); }
     sec.style.height = H * (CLIPPED + (sheets.length - 1) * STEP + 1.45) + 'px'; drawn = null;
   }
@@ -135,6 +136,7 @@
     clips.forEach(function (c, i) { c.style.visibility = on && (!i || u > WHOLE + .05) ? 'visible' : 'hidden'; c.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; });
   }
   function frame(t) {
+    if (main.hidden) return requestAnimationFrame(frame);                    // 不在這一頁就休息
     var dt = Math.min(.033, (t - prev) / 1000 || .016), goal = -sec.getBoundingClientRect().top / H; prev = t; if (born === null) born = t;
     goal = Math.max(0, goal); var jump = cur === null; if (jump || S.reduce) cur = goal;
     else { var d = goal - cur, max = Math.max(2.2, Math.abs(d) * 3.4) * dt; cur += Math.abs(d) < .0004 ? d : C(d * Math.min(1, dt * 13), -max, max); }
@@ -156,9 +158,7 @@
     requestAnimationFrame(frame);
   }
   function work() { return sec.offsetTop + (CLIPPED + .05) * H; }            // 第一張作品夾好的位置
-  S.work = function () { scrollTo(0, work()); cur = null; };                 // 按 logo 回首頁：直接到作品
+  S.views.home = { show: function () { layout(); cur = null; }, start: work };        // 按 logo 回首頁：直接到作品，不從線開始
   skip.onclick = function (e) { e.preventDefault(); scrollTo({ top: work(), behavior: S.reduce ? 'auto' : 'smooth' }); };
-  layout(); addEventListener('resize', layout);
-  if (location.hash === '#work') { history.scrollRestoration = 'manual'; S.work(); addEventListener('load', function () { history.scrollRestoration = 'auto'; }); try { history.replaceState(null, '', location.pathname); } catch (x) {} }
-  requestAnimationFrame(frame);
+  addEventListener('resize', layout); requestAnimationFrame(frame);
 })();

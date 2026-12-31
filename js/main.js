@@ -1,5 +1,6 @@
 /* main.js：每一頁共用的小工具 */
 window.SITE = {
+  views: {},                                                      // 每一頁打開時要做的事，由各頁的 js 登記，js/router.js 呼叫
   reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
   number: function (i) { return '1.' + (i + 1); },               // 作品編號 1.1、1.2…
   zh: function (s) { return /[\u4e00-\u9fff]/.test(s); },

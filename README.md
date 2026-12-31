@@ -11,12 +11,17 @@
 
 ## 頁面
 
-| 編號 | 檔案 | 內容 |
-|---|---|---|
-| 0.0 | `index.html` | 一條線往下滑凹成 B，夾住三個作品 |
-| 1.0 | `projects.html` | 作品整體閱覽，可以分類 |
-| 1.1 起 | `project.html` | 作品詳細頁，所有作品共用這一個檔案 |
-| 2.0 | `about.html` | 關於我，往下滑就是影片一步一步往前走 |
+四頁都在 `index.html` 裡，換頁不會重新整理。網址 `#` 後面的字決定顯示哪一頁：
+
+| 編號 | 網址 | 內容 | 程式 |
+|---|---|---|---|
+| 0.0 | `index.html` | 一條線往下滑凹成 B，夾住三個作品 | `js/home.js` |
+| 0.0 | `index.html#/` | 首頁，直接到夾著的作品（按左上角 B） | `js/home.js` |
+| 1.0 | `index.html#/projects` | 作品整體閱覽，可以分類 | `js/projects.js` |
+| 1.1 起 | `index.html#/project/代號` | 作品詳細頁 | `js/project.js` |
+| 2.0 | `index.html#/about` | 關於我，往下滑就是影片往前走 | `js/about.js` |
+
+換頁的規則在 `js/router.js`，紙滑落的動畫在 `js/menu.js`。
 
 ## 想改什麼，改哪裡
 
@@ -32,7 +37,7 @@
 | 新增、刪除、排序作品，改作品文字 | `data/projects.js` |
 | 換圖片 | 放進 `images/`，再到 `data/projects.js` 改檔名（建議寬 1600 到 2000 px 的 jpg） |
 | 顏色、字體、間距 | `css/style.css` 最上面的 `:root` |
-| 關於我的文字、關鍵字 | `about.html` |
+| 關於我的文字、關鍵字（現在先收起來） | `index.html` 的「2.0 關於我」那一段註解 |
 | 關於我每一段停多久 | `js/about.js` 的 `ROUTE` |
 | 影片的形狀和動作 | `js/film.js`（形狀數據在 `js/shapes.js`） |
 
