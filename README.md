@@ -28,7 +28,7 @@
 | 想改 | 檔案 |
 |---|---|
 | 首頁夾哪幾個作品、順序 | `data/projects.js` 的 `window.HOME` |
-| 首頁每個作品的 3 到 4 張圖 | `data/projects.js` 每個作品的 `home`（圖片約 1800 x 1136 最剛好） |
+| 首頁每個作品的 3 到 4 張圖 | `data/projects.js` 每個作品的 `home`（第一張固定最大，其他張可以自己設寬度、比例、左右偏移） |
 | 首頁貼在線上的字、凹的時間 | `js/home.js` 的 `WORDS`、`BENDS` |
 | 首頁每張圖隔多遠 | `js/home.js` 的 `STEP` |
 | 紙的大小、夾子大小 | `css/style.css` 的「首頁夾在迴紋針上的紙：尺寸」 |

@@ -14,7 +14,11 @@
    ------------------------------------------------------------------ */
 
 /* 首頁夾在一起的作品：照順序寫代號，每個作品放 home 裡的 3 到 4 張圖
-   home 的寫法：["圖片", "手機直放時留哪裡"]，圖片比例約 16:10（1800 x 1136）最剛好 */
+   第一張固定是最大的，三個作品一樣大：["圖片", "裁切時留哪裡"]，比例約 16:10（1800 x 1136）最剛好
+   其他張可以每張不一樣大：["圖片", "裁切時留哪裡", 寬度, 高 / 寬, 左右偏移]
+     寬度      1 = 跟第一張一樣寬，.6 = 六成寬
+     高 / 寬   .63 橫的、1 正方形、大於 1 直的（最高不會超過第一張）
+     左右偏移  0 在正中間，.03 往右一點，-.03 往左一點 */
 window.HOME = ["fifth-sense", "shoebox", "sculptor"];
 
 window.PROJECTS = [
@@ -25,9 +29,9 @@ window.PROJECTS = [
     cover: "images/shoebox-1.jpg", focus: "12%", images: ["images/shoebox-1.jpg", "images/shoebox-2.jpg"],
     home: [
       ["images/shoebox-home-1.jpg", "16%"],
-      ["images/shoebox-home-2.jpg", "50%"],
-      ["images/shoebox-home-3.jpg", "4%"],
-      ["images/shoebox-home-4.jpg", "50%"]
+      ["images/shoebox-home-2.jpg", "50%", 0.7, 0.82, -0.03],
+      ["images/shoebox-home-3.jpg", "4%", 0.94, 0.46, 0.01],
+      ["images/shoebox-home-4.jpg", "50%", 0.56, 1.08, 0.02]
     ]
   },
   {
@@ -37,9 +41,9 @@ window.PROJECTS = [
     cover: "images/fifth-sense-1.jpg", focus: "12%", images: ["images/fifth-sense-1.jpg", "images/fifth-sense-2.jpg"],
     home: [
       ["images/fifth-sense-home-1.jpg", "50%"],
-      ["images/fifth-sense-home-2.jpg", "55%"],
-      ["images/fifth-sense-home-3.jpg", "50%"],
-      ["images/fifth-sense-home-4.jpg", "50%"]
+      ["images/fifth-sense-home-2.jpg", "55%", 0.82, 0.62, 0.02],
+      ["images/fifth-sense-home-3.jpg", "50%", 0.75, 0.674, 0],
+      ["images/fifth-sense-home-4.jpg", "50%", 0.88, 0.56, -0.03]
     ]
   },
   {
@@ -73,9 +77,9 @@ window.PROJECTS = [
     cover: "images/sculptor-1.jpg", focus: "8%", images: ["images/sculptor-1.jpg", "images/sculptor-2.jpg"],
     home: [
       ["images/sculptor-home-1.jpg", "30%"],
-      ["images/sculptor-home-2.jpg", "12%"],
-      ["images/sculptor-home-3.jpg", "14%"],
-      ["images/sculptor-home-4.jpg", "28%"]
+      ["images/sculptor-home-2.jpg", "12%", 0.9, 0.54, 0.02],
+      ["images/sculptor-home-3.jpg", "14%", 0.68, 0.8, -0.03],
+      ["images/sculptor-home-4.jpg", "40%", 0.6, 1.02, 0.02]
     ]
   },
   {

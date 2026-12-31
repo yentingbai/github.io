@@ -269,3 +269,7 @@ body.dark { background: var(--black); color: var(--white); }
 /* 關於我：自我介紹那張紙出現時，中間的名字先收起來，不跟夾子疊在一起 */
 .about .menu p { transition: opacity .15s; }
 .about.paper-on .menu p { opacity: 0; }
+
+/* 關於我：迴紋針一動，名字和選單就收起來，只留左上角的 B；滑到最後再出現 */
+.menu p, .menu nav { transition: opacity .2s, visibility 0s; }
+.about.moving .menu p, .about.moving .menu nav:not(:has(:focus-visible)) { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
