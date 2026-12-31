@@ -23,9 +23,9 @@
   var defs = '<svg class="defs" aria-hidden="true">' + Object.keys(SHAPE).map(function (k) { return '<symbol id="' + k + '" overflow="visible"><path d="' + SHAPE[k] + '"/></symbol>'; }).join('') + '</svg>';
   var menu = document.getElementById('menu');
   document.body.insertAdjacentHTML('afterbegin', defs);
-  menu.innerHTML = '<a class="menu-logo" href="' + HOME + '" aria-label="Yen Ting Bai, home">' + glyph('b', 'g') + '</a><p>Yen Ting Bai</p><nav aria-label="Main">' + ITEMS.map(function (m) {
+  menu.innerHTML = '<a class="menu-logo" href="' + HOME + '" aria-label="Yen Ting Bai, home">' + glyph('b', 'g') + '</a><div class="menu-rest"><p>Yen Ting Bai</p><nav aria-label="Main">' + ITEMS.map(function (m) {
     return '<a class="lift ' + m[1] + '" href="' + m[0] + '"><i class="slot">' + glyph(m[1], 'g move') + '</i>' + glyph(m[1] + '-front', 'g move front') + '<span>' + m[2] + '</span></a>';
-  }).join('') + '</nav>';
+  }).join('') + '</nav></div>';
 
   /* ---------- 整個畫面像一張紙，從迴紋針滑落 ---------- */
   var busy = false;

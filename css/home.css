@@ -10,15 +10,15 @@
 .sheets { position: absolute; left: 50%; top: var(--top); width: var(--w); margin-left: calc(var(--w) / -2); }
 /* 每張圖自己的大小：--k 寬度（1 = 跟第一張一樣寬）、--r 高 / 寬、--x 往左右偏多少。數字在 data/projects.js 的 home */
 .sheet { position: absolute; top: 0; left: calc(var(--w) * ((1 - var(--k)) / 2 + var(--x))); width: calc(var(--w) * var(--k)); transform-origin: calc(var(--w) * (var(--k) / 2 - var(--x))) 0; visibility: hidden; will-change: transform; }
-.sheet a { display: block; height: min(calc(var(--w) * var(--k) * var(--r)), calc(var(--w) * var(--shape))); background: var(--gray-1); }
+.sheet a { display: block; height: min(calc(var(--w) * var(--k) * var(--r)), calc(var(--w) * var(--shape))); background: var(--gray-1); overflow: hidden; }
 .sheet img { height: 100%; object-fit: cover; background: var(--gray-1); }
 .big-clip { position: absolute; left: 0; top: 0; width: 246px; height: 322px; transform-origin: 0 0; pointer-events: none; visibility: hidden; }
 .big-clip.front { z-index: 5; }
 
 /* ---------- 作品名稱在左，年份在右 ---------- */
 .tag { position: absolute; z-index: 1; top: calc(var(--top) + var(--w) * var(--shape) / 2); display: grid; align-items: center; transform: translateY(-50%); font: italic 400 var(--fs)/1.3 var(--text); }
-.tag span { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity .12s, transform .2s; }
-.tag span.on { opacity: 1; transform: none; transition: opacity .2s .1s, transform .35s .08s cubic-bezier(.3, 1.5, .5, 1); }
+.tag span { grid-area: 1 / 1; opacity: 0; filter: blur(7px); transition: opacity .16s, filter .16s; }
+.tag span.on { opacity: 1; filter: none; transition: opacity .2s .1s, filter .5s .1s cubic-bezier(.2, .6, .3, 1); }
 .tag-title { left: var(--side); max-width: calc((100vw - var(--w)) / 2 - var(--side) - 44px); }
 .tag-year { right: var(--side); text-align: right; }
 
@@ -35,3 +35,10 @@
   .sheet.more-pic { --k: min(.94, var(--k0) + .12); }
   .sheet.more-pic a { height: min(calc(var(--w) * var(--k) * var(--r) * 1.3), calc(var(--w) * var(--shape))); }
 }
+
+/* ---------- 最下面的一堆迴紋針 ---------- */
+.chain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 58; pointer-events: none; }      /* 被吸起來、跟著滑鼠的那一條 */
+.falling .chain { z-index: 205; }
+.pile { position: relative; display: block; height: 50vh; height: 50svh; /* 越小，照片底和迴紋針之間的空白越少 */ margin-top: calc(-1 * max(0px, 100lvh - var(--top) - var(--w) * var(--shape) - var(--under))); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.pile canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.pile:focus-visible { outline: 2px solid var(--black); outline-offset: -6px; }

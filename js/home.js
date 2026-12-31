@@ -65,6 +65,7 @@
   var sec = document.getElementById('bend'), main = sec.parentNode, view = sec.firstElementChild, cv = view.querySelector('canvas'), g = cv.getContext('2d');
   var clips = view.querySelectorAll('.big-clip'), list = document.getElementById('sheets'), menu = document.getElementById('menu');
   var z, sc, cx, cy, size, clipH, clipTop, W, H, cur = null, drawn = null, prev = 0, born = null, clipY = 0, clipV = 0;
+  var BLUR = innerWidth < innerHeight ? .013 : .0055;                          // 下一張進來時，下面的圖最模糊的程度（佔畫面寬的比例，0 = 不模糊）
   var REST = [-3, 2.4, -1.7, 3.3, 2.1, -3.4, 1.6, -2.6, 3, -2.1];             // 壓在下面的紙歪幾度；最上面那張永遠是正的
   var works = window.HOME.map(function (id) { return window.PROJECTS.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean), sheets = [], shown = -1;
   var names = document.getElementById('tag-title'), years = document.getElementById('tag-year');
@@ -73,7 +74,7 @@
     (p.home || [[p.cover, p.focus]]).forEach(function (m, n) {
       var i = sheets.length, a = S.el('a', { href: '#/project/' + p.id }, S.el('img', { src: m[0], alt: p.title + ', picture ' + (n + 1), style: 'object-position:' + (m[1] || '50%') + ' 50%' }));
       var li = S.el('li', { class: n ? 'sheet more-pic' : 'sheet', style: n ? '--k0:' + (m[2] || .8) + ';--k:' + (m[2] || .8) + ';--r:' + (m[3] || .63) + ';--x:' + (m[4] || 0) : '--k:1;--r:var(--shape);--x:0' }, a), dir = i % 2 ? 1 : -1; li.style.zIndex = 2; list.append(li);
-      sheets.push({ el: li, a: a, work: w, dir: dir, tilt: dir * (7 + (i * 37 % 6)), rest: REST[i % REST.length], rot: dir * 9, vel: 0 });
+      sheets.push({ el: li, a: a, img: a.firstChild, blur: 0, work: w, dir: dir, tilt: dir * (7 + (i * 37 % 6)), rest: REST[i % REST.length], rot: dir * 9, vel: 0 });
     });
   });
 
@@ -153,9 +154,19 @@
       s.el.style.visibility = show ? 'visible' : 'hidden'; s.a.tabIndex = i === top ? 0 : -1;
       if (show) s.el.style.transform = 'translate(' + s.dir * far * far * W * .16 + 'px,' + far * H * 1.12 + 'px) rotate(' + s.rot.toFixed(3) + 'deg)';
     });
+    // 下一張露出一半之後，下面的圖才開始失焦；夾好之後再對焦回來
+    var next = -1, soft = 0; sheets.forEach(function (s, i) { if (s.p > 0 && s.p < 1) next = i; });
+    if (next > 0 && !S.reduce) {
+      var half = 1 - (innerHeight - sheets[next].el.offsetHeight / 2 - list.offsetTop) / (H * 1.12);       // 剛好露出一半的時候
+      soft = Math.sin(PI * C((sheets[next].p - half) / (1 - half), 0, 1)) * W * BLUR;
+    }
+    sheets.forEach(function (s, i) {
+      var b = i < next && i > next - 4 ? Math.round(soft * 2) / 2 : 0; if (b === s.blur) return; s.blur = b;
+      s.img.style.filter = b ? 'blur(' + b + 'px)' : ''; s.img.style.transform = b ? 'scale(' + (1 + b / 260) + ')' : '';
+    });
     var w = top < 0 ? -1 : sheets[top].work;
     if (w !== shown) { [names, years].forEach(function (t) { [].forEach.call(t.children, function (c, k) { c.classList.toggle('on', k === w); }); }); shown = w; }
-    paintClip(u, dt, top, lift); menu.classList.toggle('on', u > CLIPPED - .12); menu.classList.toggle('solid', sec.getBoundingClientRect().bottom < H - 2);
+    paintClip(u, dt, top, lift); menu.classList.toggle('on', u > CLIPPED - .12); menu.classList.toggle('solid', (function (b) { return b < H - 2 && b > 0; })(sec.getBoundingClientRect().bottom));
     requestAnimationFrame(frame);
   }
   function work() { return sec.offsetTop + (CLIPPED + .05) * H; }            // 第一張作品夾好的位置

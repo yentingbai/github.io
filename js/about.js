@@ -20,6 +20,7 @@
   var S = window.SITE, F = window.Film, body = document.body, film = document.getElementById('film'), main = film.parentNode, cv = document.getElementById('film-canvas'), g = cv.getContext('2d');
   var caps = document.querySelectorAll('.cap'), paper = document.getElementById('paper'), end = document.getElementById('film-end'), rail = document.getElementById('rail'), words = !!caps.length;       // 文字收起來的時候 words 是 false，主角就放在正中間
   rail = rail ? rail.children : [];
+  var rest = document.querySelector('.menu-rest');
   var pane = film.querySelector('.film-view'), LAST = ROUTE[ROUTE.length - 1][0], z, bar = 0, v, cur = null, drawn = null, last = 0, mouse = null;
 
   function target() {
@@ -32,7 +33,7 @@
     var name = null, on = within(PAPER), k; for (k in CAPS) if (within(CAPS[k])) name = k;
     caps.forEach(function (c) { c.classList.toggle('on', c.dataset.step === name); });
     [].forEach.call(rail, function (b) { var is = b.dataset.to === name; b.classList.toggle('on', is); if (is) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    body.classList.toggle('dark', F.isDark(cur)); body.classList.toggle('moving', cur > .5 && cur < END + 20); body.classList.toggle('paper-on', cur > 415 && cur < 480);
+    body.classList.toggle('dark', F.isDark(cur)); var a = cur < END ? 1 - F.clamp((cur - .3) / 8, 0, 1) : F.clamp((cur - END) / 16, 0, 1); rest.style.opacity = a; rest.style.visibility = a ? '' : 'hidden';      // 迴紋針一動，名字和選單一起淡掉；滑到最後再一起出現 body.classList.toggle('paper-on', cur > 415 && cur < 480);
     if (end) end.classList.toggle('on', cur >= END);
     if (paper) paper.classList.toggle('on', on);
     if (paper && on) {                                                    // 文字貼在紙上，紙掉下去時一起掉
@@ -62,10 +63,10 @@
   }
   cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; mouse = v.toFilm(e.clientX, e.clientY); if (cur > 304 && cur < 384) drawn = null; });
   // 手機：手指滑過的迴紋針會跟著翻
-  addEventListener('touchmove', function (e) { var p = e.touches[0]; mouse = v.toFilm(p.clientX, p.clientY - 60); if (cur > 304 && cur < 384) drawn = null; }, { passive: true });
+  addEventListener('touchmove', function (e) { if (main.hidden || !v) return; var p = e.touches[0]; mouse = v.toFilm(p.clientX, p.clientY - 60); if (cur > 304 && cur < 384) drawn = null; }, { passive: true });
   addEventListener('touchend', function () { mouse = null; drawn = null; });
   cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'touch') return; mouse = null; drawn = null; });
   [].forEach.call(rail, function (b) { b.onclick = function () { scrollTo({ top: film.offsetTop + JUMP[b.dataset.to] / LAST * (film.offsetHeight - pane.offsetHeight), behavior: S.reduce ? 'auto' : 'smooth' }); }; });
-  S.views.about = { show: function () { layout(); cur = null; mouse = null; }, hide: function () { body.classList.remove('dark', 'paper-on', 'moving'); } };
+  S.views.about = { show: function () { layout(); cur = null; mouse = null; }, hide: function () { body.classList.remove('dark', 'paper-on'); rest.style.opacity = rest.style.visibility = ''; } };
   addEventListener('resize', layout); requestAnimationFrame(step);
 })();

@@ -46,6 +46,9 @@ svg { display: block; fill: currentColor; overflow: visible; }
 
 /* ---------- 選單：P 和 B 是夾住紙的迴紋針，滑鼠移過去，後面那一段會滑起來 ---------- */
 .menu { position: fixed; inset: 0 0 auto; z-index: 60; height: var(--nav); padding: 0 max(var(--side), env(safe-area-inset-right)) 0 max(var(--side), env(safe-area-inset-left)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: var(--drop); pointer-events: none; opacity: 0; transform: translateY(-14px); transition: opacity .3s, transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+/* 名字和 P、B 選單包在同一層，出現和消失永遠是同一個時間 */
+.menu-rest { position: absolute; inset: 0; padding: 0 max(var(--side), env(safe-area-inset-right)) 0 max(var(--side), env(safe-area-inset-left)); padding-top: var(--drop); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.menu-rest p { grid-column: 2; }
 .menu.on, .menu:focus-within { opacity: 1; transform: none; }
 .menu.on a, .menu:focus-within a { pointer-events: auto; }
 .menu .g { height: var(--glyph); width: calc(var(--glyph) * .764); }
@@ -85,15 +88,16 @@ body:not(.about):not(.home) .menu, .menu.solid { background: var(--white); }
 body.dark { background: var(--black); color: var(--white); }
 
 /* ---------- 首頁夾在迴紋針上的紙：尺寸 ---------- */
-.bend-view {
+.bend-view, .pile {
+  --under: 3svh;                                                            /* 照片底下留多少 */
   --clip: clamp(56px, 8.8svh, 130px);                                       /* 夾子高度 */
   --top: calc(var(--nav) + 2.6svh);                                         /* 紙的上緣 */
   --shape: .631;                                                            /* 紙的高 / 寬 */
   --w: min(68.8vw, calc((100svh - var(--top) - 2.4svh) / var(--shape)));    /* 紙的寬度 */
 }
-@media (max-width: 1080px) and (orientation: portrait) { .bend-view { --shape: 1; --w: min(calc(100vw - var(--side) * 2), calc(100svh - var(--top) - 80px)); } }
-@media (max-width: 600px) and (orientation: portrait) { .bend-view { --clip: 60px; --shape: 1.25; --w: min(calc(100vw - var(--side) * 2), calc((100svh - var(--top) - 64px) / 1.25)); } }
-@media (max-height: 520px) and (orientation: landscape) { .bend-view { --clip: 46px; } }
+@media (max-width: 1080px) and (orientation: portrait) { .bend-view, .pile { --under: 64px; --shape: 1; --w: min(calc(100vw - var(--side) * 2), calc(100svh - var(--top) - 80px)); } }
+@media (max-width: 600px) and (orientation: portrait) { .bend-view, .pile { --clip: 60px; --shape: 1.25; --w: min(calc(100vw - var(--side) * 2), calc((100svh - var(--top) - 64px) / 1.25)); } }
+@media (max-height: 520px) and (orientation: landscape) { .bend-view, .pile { --clip: 46px; } }
 
 /* ---------- 按選單：整個畫面像一張紙滑落（js/menu.js） ---------- */
 .fall-page { position: fixed; left: 0; top: 0; z-index: 200; overflow: hidden; contain: strict; background: var(--white); color: var(--black); will-change: transform; }
@@ -105,7 +109,6 @@ body.dark { background: var(--black); color: var(--white); }
 .falling.was-dark .menu { color: var(--white); mix-blend-mode: difference; }
 
 .card a:hover h2, .big-link:hover { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
-.more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4vh var(--gap); padding: 16vh var(--side); }
 .big-link { font: 900 clamp(30px, 5.4vw, 160px)/1 var(--title); letter-spacing: -.045em; }
 
 /* ---------- 1.0 作品總覽 ---------- */
@@ -222,8 +225,7 @@ body.dark { background: var(--black); color: var(--white); }
 @media (max-width: 600px) {
   :root { --fs: 15px; --gap: 16px; --cap: 17vw; --cols: 1; --side: 16px; --nav: 86px; --drop: 6px; --glyph: 34px; --name: 14px; }
   .menu nav { gap: 30px; margin-right: 8px; }
-  .more { flex-direction: column; padding: 12vh var(--side); }
-  .big-link, .p-next strong { font-size: 11.4vw; }
+    .big-link, .p-next strong { font-size: 11.4vw; }
   .page-title { font-size: 20.5vw; }
   .filter { position: sticky; top: var(--nav); z-index: 10; flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gap) * -1); padding-inline: var(--gap); background: var(--white); border-bottom: var(--line); scrollbar-width: none; }
   .filter button { white-space: nowrap; padding: 9px 0; }
@@ -265,11 +267,3 @@ body.dark { background: var(--black); color: var(--white); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
-
-/* 關於我：自我介紹那張紙出現時，中間的名字先收起來，不跟夾子疊在一起 */
-.about .menu p { transition: opacity .15s; }
-.about.paper-on .menu p { opacity: 0; }
-
-/* 關於我：迴紋針一動，名字和選單就收起來，只留左上角的 B；滑到最後再出現 */
-.menu p, .menu nav { transition: opacity .2s, visibility 0s; }
-.about.moving .menu p, .about.moving .menu nav:not(:has(:focus-visible)) { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }

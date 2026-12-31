@@ -32,6 +32,8 @@
 | 首頁貼在線上的字、凹的時間 | `js/home.js` 的 `WORDS`、`BENDS` |
 | 首頁每張圖隔多遠 | `js/home.js` 的 `STEP` |
 | 紙的大小、夾子大小 | `css/style.css` 的「首頁夾在迴紋針上的紙：尺寸」 |
+| 首頁換下一張時下面的圖多模糊 | `js/home.js` 的 `BLUR` |
+| 首頁最下面的迴紋針：大小、數量、吸多快、鏈子多長 | `js/pile.js` 最上面的 `SIZE`、`AMOUNT`、`EVERY`、`LONG` |
 | 選單的字、換頁時紙掉多快 | `js/menu.js` 的 `ITEMS`、`SWING`、`GRAVITY` |
 | 迴紋針滑起來的角度和距離 | `css/style.css` 的 `.lift` |
 | 新增、刪除、排序作品，改作品文字 | `data/projects.js` |
