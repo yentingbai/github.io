@@ -108,30 +108,35 @@ body.dark { background: var(--black); color: var(--white); }
 .falling .menu { z-index: 210; background: none !important; transition: none; }      /* 夾子留在原地，紙從它們後面掉 */
 .falling.was-dark .menu { color: var(--white); mix-blend-mode: difference; }
 
-.card a:hover h2, .big-link:hover { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
+.big-link:hover { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
 .big-link { font: 900 clamp(30px, 5.4vw, 160px)/1 var(--title); letter-spacing: -.045em; }
 
 /* ---------- 1.0 作品總覽 ---------- */
 .page-title { font-size: clamp(56px, 15vw, 420px); line-height: .8; margin-left: -.05em; }
-.filter { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 6vh; padding: 8px 0; border-top: var(--line); }
-.filter button { color: var(--gray-3); padding: 6px 0; }
-.filter button:hover, .filter button[aria-pressed="true"] { color: var(--black); }
-.filter button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; }
-.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: calc(var(--fs) * 4) var(--gap); padding: 40px 0 0; }
-.card { position: relative; isolation: isolate; }
-.card-paper { position: relative; background: var(--gray-1); padding: 34px 12px 12px; }
-.card img { aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); transition: filter .3s; }
-.card.live img, .card a:focus-visible img { filter: none; }
-.card-clip { position: absolute; left: 50%; top: -8.3px; height: 58px; width: 44.3px; margin-left: -22px; transform: translateY(-34px); opacity: 0; transition: transform .38s cubic-bezier(.3, 1.9, .5, 1), opacity .08s; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: clamp(36px, 4.9vw, 150px) 3.1vw; padding-top: 3.6svh; }
+.card { position: relative; isolation: isolate; container-type: inline-size; }
+.card { --grow: 1.025; --zoom: 1.06; }         /* 滑鼠移過去時：整張卡片放大多少、裡面的圖放大多少（1 = 不動） */
+.card a { display: block; transform-origin: 50% 0; transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.card a:active { --grow: 1.005; }
+.card-paper { position: relative; aspect-ratio: 710 / 931; overflow: hidden; isolation: isolate; border-radius: 4.2cqw; background: var(--gray-1); }
+.card-paper img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+/* 滑鼠移過去：下面浮出黑色漸層、名稱和年份 */
+.card-cap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .5em; padding: 5.6cqw; color: var(--white); font: 900 clamp(15px, 4.5cqw, 40px)/1.15 var(--title); background: linear-gradient(to top, rgb(0 0 0 / .86), rgb(0 0 0 / .6) 16%, rgb(0 0 0 / .25) 38%, transparent 62%); opacity: 0; transition: opacity .25s; }
+.card-cap > * { transform: translateY(10px); transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+.card-cap > p { transition-delay: .05s; }
+.card-cap h2 { font: inherit; letter-spacing: -.01em; }
+.card-cap h2[lang] { font-family: var(--zh, inherit); }
+.card-cap p { font: inherit; }
+/* B 夾住：平常收在上面，滑鼠移過去才夾下來 */
+.card-clip { position: absolute; left: 50%; top: 0; z-index: 2; height: 15.6cqw; width: 11.92cqw; margin: -2.24cqw 0 0 -5.96cqw; transform: translateY(-60%); opacity: 0; transition: transform .38s cubic-bezier(.3, 1.9, .5, 1), opacity .08s; }
 .card-clip.back { z-index: -1; }
 .card.live .card-clip, .card a:focus-visible .card-clip { transform: none; opacity: 1; }
-@media (hover: hover) { .card a:hover img { filter: none; } .card a:hover .card-clip { transform: none; opacity: 1; } }
-.card-cap { display: grid; grid-template-columns: 3em 1fr auto; padding-top: 10px; align-items: baseline; }
-.card-cap h2 { font-size: 1.3em; line-height: 1.1; letter-spacing: -.03em; }
-.card-cap p { grid-column: 2; color: var(--gray-3); }
-.card-cap .cat { grid-column: 3; grid-row: 1; color: var(--gray-3); }
-.grid.flip .card { animation: flip .5s cubic-bezier(.5, 0, .3, 1) both; }
-@keyframes flip { from { transform: scaleX(0); } }
+.card.live .card-cap, .card a:focus-visible .card-cap { opacity: 1; }
+.card.live a, .card a:focus-visible { transform: scale(var(--grow)); }
+.card.live img, .card a:focus-visible img { transform: scale(var(--zoom)); }
+.card.live .card-cap > *, .card a:focus-visible .card-cap > * { transform: none; }
+@media (hover: hover) { .card a:hover .card-clip { transform: none; opacity: 1; } .card a:hover .card-cap { opacity: 1; }
+  .card a:hover { transform: scale(var(--grow)); } .card a:hover img { transform: scale(var(--zoom)); } .card a:hover .card-cap > * { transform: none; } }
 
 /* ---------- 作品詳細頁 ---------- */
 .p-title { font-size: clamp(40px, 9.4vw, 260px); line-height: .86; margin-left: -.04em; text-wrap: balance; overflow-wrap: break-word; }
@@ -193,7 +198,6 @@ body.dark { background: var(--black); color: var(--white); }
 @media (min-width: 1800px) {
   :root { --fs: clamp(15px, .83vw, 26px); --gap: 2vw; --cap: 6.2vw; --name: clamp(17px, 1.1vw, 32px); }
 }
-@media (min-width: 2300px) { :root { --cols: 4; } }
 
 /* 章節目錄變成上方的七小段（平板直放、手機） */
 @media (max-width: 1080px), (max-height: 520px) {
@@ -227,9 +231,6 @@ body.dark { background: var(--black); color: var(--white); }
   .menu nav { gap: 30px; margin-right: 8px; }
     .big-link, .p-next strong { font-size: 11.4vw; }
   .page-title { font-size: 20.5vw; }
-  .filter { position: sticky; top: var(--nav); z-index: 10; flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gap) * -1); padding-inline: var(--gap); background: var(--white); border-bottom: var(--line); scrollbar-width: none; }
-  .filter button { white-space: nowrap; padding: 9px 0; }
-  .card img { aspect-ratio: 4 / 5; }
   .p-title { font-size: 14vw; }
   .p-info dl, .p-text { grid-column: 1 / -1; }
   .p-images { margin-inline: calc(var(--gap) * -1); }
