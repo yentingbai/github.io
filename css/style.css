@@ -155,8 +155,11 @@ body.dark { background: var(--black); color: var(--white); }
 .p-next:hover strong { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
 
 /* ---------- 頁尾 ---------- */
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 16vh var(--side) 0; padding: 12px 0 24px; border-top: var(--line); }
-.foot-mail:hover, dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.foot { display: flex; flex-wrap: wrap; gap: 28px 0; margin: 16vh var(--side) 0; padding: 32px 0 40px; color: #404040; font-size: 16px; line-height: 1.875; }
+.foot > div:first-child { min-width: 14.8em; }         /* 兩欄的距離 */
+.foot h2 { font-family: var(--text); font-size: 1em; font-weight: 700; line-height: inherit; letter-spacing: 0; }
+.foot a { display: block; width: fit-content; }
+.foot a:hover, dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home .foot { margin-top: 0; }
 
 /* ---------- 2.0 關於我 ---------- */
