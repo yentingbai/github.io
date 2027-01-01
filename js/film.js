@@ -50,7 +50,13 @@
   }
 
   /* ---------- 1. 普通的迴紋針，被拉開再彈回去（0 到 113） ---------- */
-  var SL = D.sling, LINE = 43.1, CLIP = [958, 539];
+  // 直線也補上控制點（三分之一長），直線變圓弧的時候整段一起彎，轉角才不會折到
+  function fair(A) {
+    var B = A.map(function (p) { return p.slice(); });
+    for (var i = 0; i < B.length - 1; i++) { var a = B[i], b = B[i + 1]; if (!a[4] && !a[5] && !b[2] && !b[3]) { var x = (b[0] - a[0]) / 3, y = (b[1] - a[1]) / 3; a[4] = x; a[5] = y; b[2] = -x; b[3] = -y; } }
+    return B;
+  }
+  var SL = D.sling.map(function (k) { return k.slice(0, 4).concat([fair(k[4])]); }), LINE = 43.1, CLIP = [958, 539];
   function slingAt(f) {
     if (f <= 0) return SL[0][4];
     var n = SL.length; if (f >= SL[n - 1][0]) return SL[n - 1][4];
@@ -59,9 +65,37 @@
     var e = (a[1] === 'l' || b[1] === 'l') ? u : ease(u, a[3] / 100, b[2] / 100);
     return mixShape(a[4], b[4], e);
   }
+  // 自己算出線的兩側再填滿，不用瀏覽器的描邊（Safari 描圓弧接轉角會破）
   function drawWire(c, shape, col) {
-    c.save(); c.translate(CLIP[0], CLIP[1]); trace(c, shape, true);
-    c.strokeStyle = col; c.lineWidth = LINE; c.lineJoin = 'miter'; c.miterLimit = 10; c.stroke(); c.restore();
+    var h = LINE / 2, N = 24, i, k, S = [];
+    function dir(x, y) { var d = Math.hypot(x, y) || 1; return [-y / d, x / d]; }                       // 垂直於線的方向
+    for (i = 0; i < shape.length - 1; i++) {
+      var a = shape[i], b = shape[i + 1], x1 = a[0] + a[4], y1 = a[1] + a[5], x2 = b[0] + b[2], y2 = b[1] + b[3], P = [];
+      for (k = 0; k <= N; k++) {
+        var t = k / N, s = 1 - t, n = dir(s * s * (x1 - a[0]) + 2 * s * t * (x2 - x1) + t * t * (b[0] - x2), s * s * (y1 - a[1]) + 2 * s * t * (y2 - y1) + t * t * (b[1] - y2));
+        P.push([s * s * s * a[0] + 3 * s * s * t * x1 + 3 * s * t * t * x2 + t * t * t * b[0], s * s * s * a[1] + 3 * s * s * t * y1 + 3 * s * t * t * y2 + t * t * t * b[1], n[0], n[1]]);
+      }
+      S.push(P);
+    }
+    function cross(A, B) {                                                                             // 兩段邊線在轉角內側相交的地方
+      for (var i = A.length - 1; i > 0; i--) for (var j = 1; j < B.length; j++) {
+        var p = A[i - 1], q = B[j - 1], rx = A[i][0] - p[0], ry = A[i][1] - p[1], sx = B[j][0] - q[0], sy = B[j][1] - q[1], d = rx * sy - ry * sx; if (Math.abs(d) < 1e-9) continue;
+        var u = ((q[0] - p[0]) * sy - (q[1] - p[1]) * sx) / d, w = ((q[0] - p[0]) * ry - (q[1] - p[1]) * rx) / d;
+        if (u >= 0 && u <= 1 && w >= 0 && w <= 1) return [i, j, [p[0] + rx * u, p[1] + ry * u]];
+      }
+    }
+    function side(o) {
+      var out = S.map(function (P) { return P.map(function (p) { return [p[0] + p[2] * o, p[1] + p[3] * o]; }); });
+      for (var i = 0; i < S.length - 1; i++) {
+        var a = S[i][N], b = S[i + 1][0], co = a[2] * b[2] + a[3] * b[3], A = out[i], B = out[i + 1]; if (co > .9999) continue;
+        var x = (a[2] * b[3] - a[3] * b[2]) * o > 0 && cross(A, B), d = o / Math.max(.05, 1 + co);
+        if (x) { A.length = x[0]; A.push(x[2]); B.splice(0, x[1]); } else A.push([a[0] + (a[2] + b[2]) * d, a[1] + (a[3] + b[3]) * d]);      // 內側：接在交點；外側：延伸成尖角
+      }
+      return [].concat.apply([], out);
+    }
+    c.save(); c.translate(CLIP[0], CLIP[1]); c.beginPath();
+    side(h).concat(side(-h).reverse()).forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+    c.closePath(); c.fillStyle = col; c.fill(); c.restore();
   }
 
   /* ---------- 2. 迴圈（113 到 186） ---------- */
@@ -69,7 +103,7 @@
   // 迴紋針先縮短成迴圈的起點
   function toLoop(f) {
     var A = SL[SL.length - 1][4], T = [[1024, 425], [1024, 560], [1024, 694], [894, 694], [894, 528], [894, 362], [1096, 362], [1096, 558], [1096, 753], [820, 753], [820, 588], [820, 424]];
-    var B = T.map(function (p) { return [p[0] - CLIP[0], p[1] - CLIP[1], 0, 0, 0, 0]; });
+    var B = fair(T.map(function (p) { return [p[0] - CLIP[0], p[1] - CLIP[1], 0, 0, 0, 0]; }));
     var e = val([[113, 0, 50, 50], [121, -.13, 55, 45], [127, 1, 60, 50], [131, 1, 60, 33]], f);
     return mixShape(A, B, e);
   }
@@ -147,7 +181,7 @@
   }
 
   /* ---------- 5. 紙張飛進來，被 B 夾齊（352 到 477） ---------- */
-  var PW = 1807.35, PH = 1035.24, PC = [957.685, 624.17], S0 = 447, S1 = 453, S2 = 459;
+  var PW = 1807.35, PH = 1035.24, PC = [957.685, 624.17], S0 = 439, S1 = 448.5, S2 = 455;
   function sheet(bd, k, w, v) {
     var a = PW * v.ax * w / 2, h = PH * v.ay / 2, t = h * 2 / 3, q = 2 * k / 3, g = 4 / 3 * bd;
     return [[-a + k, -h, g - q, t, 0, 0], [a + k, -h, 0, 0, g - q, t], [a - k, h, g + q, -t, 0, 0], [-a - k, h, 0, 0, g + q, -t]];
@@ -165,22 +199,23 @@
     var u = clamp((L - p.len[i - 1]) / (p.len[i] - p.len[i - 1]), 0, 1);
     return [mixN(p.pts[i - 1][0], p.pts[i][0], u), mixN(p.pts[i - 1][1], p.pts[i][1], u)];
   }
+  var EDGE = 1.2;                                  // 紙的邊框粗細，每張紙都一樣
   function drawPaper(c, p, s, v) {
     if (s < p.f || (p.k === 'T' && s >= p.z)) return;
     var land = p.k === 'L', u = clamp((s - p.f) / (p.z - p.f), 0, 1), e = land ? ease(u, .1, .8) : ease(u, .2, .2), xy = along(p, e);
     var sc = mixN(p.s[0], p.s[1], e), r = s <= p.rm ? mixN(p.r[0], p.r[1], ease((s - p.f) / (p.rm - p.f), .15, .45)) : mixN(p.r[1], p.r[2], ease((s - p.rm) / (p.z - p.rm), .45, .6));
     var i = 0; while (i < 2 && s >= p.bt[i + 1]) i++;
     var t = ease((s - p.bt[i]) / (p.bt[i + 1] - p.bt[i]), .4, .4);
-    var A = mixShape(sheet(p.b[i], p.c[i], p.w[i], v), sheet(p.b[i + 1], p.c[i + 1], p.w[i + 1], v), t), lw = 5;
+    var A = mixShape(sheet(p.b[i], p.c[i], p.w[i], v), sheet(p.b[i + 1], p.c[i + 1], p.w[i + 1], v), t);
     xy = [957.685 + (xy[0] - 957.685) * v.ax, 540 + (xy[1] - 540) * v.ay];
-    if (land && s > S0) {                          // B 夾下來之後，紙自己對齊
-      var g = s <= S1 ? ease((s - S0) / (S1 - S0), .35, .6) * 1.09 : 1.09 - .09 * ease((s - S1) / (S2 - S1), .4, .6);
+    if (land && s > S0) {                          // B 下來的時候，整疊紙對齊
+      var g = s <= S1 ? ease((s - S0) / (S1 - S0), .35, .6) * 1.09 : 1.09 - .09 * ease((s - S1) / (S2 - S1), .4, .6);      // 1.09：對齊時彈過頭一點再回來
       var y1 = 540 + (PC[1] - 540) * v.ay;
       A = mixShape(A, sheet(0, 0, 1, v), g); xy = [xy[0] + (PC[0] - xy[0]) * g, xy[1] + (y1 - xy[1]) * g]; r *= 1 - g; sc += (1 - sc) * g;
-      lw = mixN(5, 1.6, clamp((s - S0) / (S2 - S0), 0, 1));
+      if (s >= S2) A = A.map(function (q) { return q[1] > 0 ? [q[0], q[1] + v.h * 1.5].concat(q.slice(2)) : q; });      // 鏡頭沿著紙往下走時，紙要夠長
     }
     c.save(); c.translate(xy[0], xy[1]); c.rotate(r * PI / 180); c.scale(sc, sc); trace(c, A);
-    c.fillStyle = WHITE; c.fill(); c.strokeStyle = BLACK; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); c.restore();
+    c.fillStyle = WHITE; c.fill(); c.strokeStyle = BLACK; c.lineWidth = EDGE / sc; c.lineJoin = 'round'; c.stroke(); c.restore();
   }
   // 紙放開之後往下掉
   var DROP = [[456, 0, 33, 40], [460, 10, 50, 60], [476, 1220, 10, 33]], TILT = [[460, 0, 33, 60], [476, -5, 10, 33]];
@@ -193,11 +228,15 @@
   var SIZE = [[466, .656, 33, 33], [478, 1.935, 75, 33], [561, 1.935, 33, 33], [562, 1.86, 20, 20], [564, 1.86, 33, 33], [568, 1.935, 60, 33], [574, 1.935, 33, 33], [575, 1.87, 20, 20], [579, 1.935, 60, 33]];
   function dropY(f, v) {                           // B 從上面掉下來夾住紙；高度跟著紙的上緣走
     var off = paperRect(v).y - 106.55, top = 540 - v.h / 2;
-    var P = [[418, top - 140, 33, 25], [428, 197.1 + off, 75, 40], [432, 172.1 + off, 50, 40], [437, 177.1 + off, 60, 33], [456, 177.1 + off, 33, 40], [460, 187.1 + off, 50, 50], [466, 147.1 + off, 50, 50], [478, 540, 75, 33]];
+    var P = [[418, top - 140, 33, 25], [427, 176 + off, 75, 40], [430, 180 + off, 50, 40], [434, 179.1 + off, 60, 33], [456, 179.1 + off, 33, 40], [460, 187.1 + off, 50, 50], [466, 147.1 + off, 50, 50], [478, 540, 75, 33]];
     return val(P, f);
   }
+  // 夾住的那一下：B 和整疊紙一起被壓下去、彈起來、停住
+  var HOP = [[425.5, 0, 33, 45], [428, 20, 60, 50], [431.5, -8, 50, 50], [435, 2, 50, 50], [438, 0, 60, 33]];
   // 夾住紙的時候，左邊那一支先打開，讓 Reliable 掉進來，再夾起來
-  var OPEN = [[439, 0, 33, 40], [441.4, 1.14, 60, 50], [442.4, 1, 60, 50], [447, 1, 33, 45], [448.6, -.1, 65, 50], [449.4, 0, 60, 33]];
+  var OPEN = [[421, 0, 33, 40], [423.4, 1.14, 60, 50], [424.4, 1, 60, 50], [426.8, 1, 33, 45], [428.6, -.1, 65, 50], [429.4, 0, 60, 33]];
+  // B 在紙前面的部分：小勾只留到轉角，往下那一截在紙後面，由紙的邊緣自然遮住
+  var FRONT = D.FRONT.map(function (p) { return Math.abs(p[1] + 107.3) < .2 ? [p[0], -122.7, 0, 0, 0, 0] : p; });
   function opened(shape, f) {
     var a = -val(OPEN, f) * 18 * PI / 180; if (!a) return shape; var s = Math.sin(a), k = Math.cos(a), X = -110, Y = 144;
     function turn(x, y) { return [x * k - y * s, x * s + y * k]; }
@@ -215,8 +254,8 @@
   // 迴紋針最右邊（side = 1）或最左邊（side = -1）的尖端
   function tip(f, side) {
     var A = slingAt(f), b = 1, i, p, L = LINE / 2; for (i = 1; i < A.length - 1; i++) if (A[i][0] * side > A[b][0] * side + .5) b = i;
-    p = A[b]; var q = A[b - 1], r = A[b + 1], x1 = q[0] - p[0], y1 = q[1] - p[1], x2 = r[0] - p[0], y2 = r[1] - p[1], co = (x1 * x2 + y1 * y2) / (Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1);
-    var bent = Math.abs(p[3]) + Math.abs(p[5]) > 4, sharp = bent ? 1 : Math.max(.3, Math.sqrt(Math.max(0, (1 - co) / 2)));
+    p = A[b]; var x1 = p[2], y1 = p[3], x2 = p[4], y2 = p[5], co = (x1 * x2 + y1 * y2) / (Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1);
+    var sharp = Math.max(.3, Math.sqrt(Math.max(0, (1 - co) / 2)));
     return p[0] + side * L / sharp;
   }
   // 字的左緣要放哪裡：從右邊滑進來 → 黏住右邊的尖端 → 被彈到左邊 → 從左邊滑出去
@@ -248,9 +287,10 @@
     }
   }
   function reliable(c, f, v) {                             // 座標跟 B 一樣，紙掉下去時一起掉
-    if (f < 440.6) return; var s = .656, y = dropY(Math.min(f, 456), v); type(c, 100); var px = 222 / c.measureText(WORDS[2]).width * 100;
-    var fall = val([[440.6, -620, 33, 60], [443.6, 0, 20, 30], [444.3, -26, 60, 60], [445, 0, 40, 33]], f), in_ = val([[447, 0, 33, 35], [448.8, 1.1, 70, 50], [449.8, 1, 60, 33]], f);
-    c.save(); c.translate(968, y); c.scale(s, s); c.translate(mixN(-116, -6, in_), mixN(-32, 10, in_) + fall); c.rotate(mixN(72, -47, in_) * PI / 180);
+    if (f < 422.6 || f > 452) return;      // 紙對齊的同時掉進來、夾好；讀完自我介紹回來就不再出現
+    var s = .656, y = dropY(Math.min(f, 456), v); type(c, 100); var px = 222 / c.measureText(WORDS[2]).width * 100;
+    var fall = val([[422.6, -620, 33, 60], [425.6, 0, 20, 30], [426.3, -26, 60, 60], [427, 0, 40, 33]], f), in_ = val([[426.8, 0, 33, 35], [428.7, 1.1, 70, 50], [429.7, 1, 60, 33]], f);
+    c.save(); c.translate(968, y); c.scale(s, s); c.translate(mixN(-104, -6, in_), mixN(4, 10, in_) + fall); c.rotate(mixN(72, -47, in_) * PI / 180);
     type(c, px); c.fillStyle = BLACK; c.textAlign = 'center'; c.fillText(WORDS[2], 0, px * .358); c.restore();
   }
 
@@ -270,7 +310,7 @@
   function draw(c, f, v, dpr) {
     var dark = isDark(f), s = v.s * dpr, off = aside(f) * dpr;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = dark ? BLACK : WHITE; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    c.setTransform(s, 0, 0, s, c.canvas.width / 2 - 960 * s + v.dx * off + pan(f, v) * s, c.canvas.height / 2 - 540 * s + v.dy * off);
+    c.setTransform(s, 0, 0, s, c.canvas.width / 2 - 960 * s + v.dx * off + pan(f, v) * s, c.canvas.height / 2 - 540 * s + v.dy * off - (v.lift || 0) * dpr);      // lift：鏡頭沿著紙往下走了多少（js/about.js）
     if (f < 113) { drawWire(c, slingAt(f), dark ? WHITE : BLACK); adaptable(c, f, v); }
     else if (f < 131) { drawWire(c, toLoop(f), BLACK); persistent(c, f, v); }
     else if (f < 186) { drawLoops(c, f, v); persistent(c, f, v); }
@@ -280,12 +320,15 @@
     }
     if (f >= 352) {
       var t = f <= 426 ? 352 + (f - 352) * 95 / 74 : 447 + (f - 426), mv = paperMove(f, v);
+      c.save(); c.translate(0, val(HOP, f));
+      function falling(go) { c.save(); c.translate(960, 540 + mv.y); c.rotate(mv.r * PI / 180); c.translate(-960, -540); go(); c.restore(); }
+      // 整疊紙都夾在中間：B 的內圈（在最後面）→ 全部的紙 → 字 → B 的外圈（在最前面）
       if (f >= 418) drawEndB(c, f, v, f < 478 ? opened(D.B, f) : null, dark ? WHITE : BLACK);
       if (f < 477) {
-        c.save(); c.translate(960, 540 + mv.y); c.rotate(mv.r * PI / 180); c.translate(-960, -540);
-        D.papers.forEach(function (p) { drawPaper(c, p, t, v); }); reliable(c, f, v); c.restore();
-        if (f >= 418) drawEndB(c, f, v, opened(D.FRONT, f), BLACK);
+        falling(function () { D.papers.forEach(function (p) { drawPaper(c, p, t, v); }); reliable(c, f, v); });
+        if (f >= 418) drawEndB(c, f, v, opened(FRONT, f), BLACK);
       }
+      c.restore();
     }
   }
 
