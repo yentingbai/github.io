@@ -88,12 +88,16 @@
     }
     return out;
   }
+  function loopReach(v) { return Math.max(v.w / 2 - 140, v.h / 2 - 190) + PITCH * 2; }
+  // 線有多長：131 到 165 格等速繞前 5 圈（字跟著線頭跑），165 到 180 再加速鋪滿畫面
+  function loopLen(f, v) {
+    var start = 269 + 130 + 332 + 202 + 391 + 276 + 329, n = Math.ceil(loopReach(v) / PITCH), full = start, five = start;
+    for (var k = 1; k <= n; k++) { full += (276 + (2 * k - 1) * PITCH) + 2 * (391 + 2 * k * PITCH) + (276 + 2 * k * PITCH); if (k === Math.min(5, n)) five = full; }
+    var a = clamp((f - 131) / 34, 0, 1), b = clamp((f - 165) / 15, 0, 1); return start + (five - start) * a + (full - five) * (b * .2 + b * b * .8);
+  }
   function drawLoops(c, f, v) {
-    // 開始長度 = 迴紋針本身；之後等速變長，剛好在 180 鋪滿畫面
-    var reach = Math.max(v.w / 2 - 140, v.h / 2 - 190) + PITCH * 2, n = Math.ceil(reach / PITCH);
-    var start = 269 + 130 + 332 + 202 + 391 + 276 + 329, full = start;
-    for (var k = 1; k <= n; k++) full += (276 + (2 * k - 1) * PITCH) + 2 * (391 + 2 * k * PITCH) + (276 + 2 * k * PITCH);
-    var u = clamp((f - 131) / 49, 0, 1), pts = spiral(start + (full - start) * u, reach);
+    var reach = loopReach(v), k;
+    var len = loopLen(f, v), pts = spiral(len, reach);
     var z = Math.pow(3, ease(clamp((f - 178) / 9, 0, 1), .5, .1));
     c.save(); c.translate(958, 557); c.scale(z, z); c.translate(-958, -557);
     c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]);
@@ -192,9 +196,62 @@
     var P = [[418, top - 140, 33, 25], [428, 197.1 + off, 75, 40], [432, 172.1 + off, 50, 40], [437, 177.1 + off, 60, 33], [456, 177.1 + off, 33, 40], [460, 187.1 + off, 50, 50], [466, 147.1 + off, 50, 50], [478, 540, 75, 33]];
     return val(P, f);
   }
+  // 夾住紙的時候，左邊那一支先打開，讓 Reliable 掉進來，再夾起來
+  var OPEN = [[439, 0, 33, 40], [441.4, 1.14, 60, 50], [442.4, 1, 60, 50], [447, 1, 33, 45], [448.6, -.1, 65, 50], [449.4, 0, 60, 33]];
+  function opened(shape, f) {
+    var a = -val(OPEN, f) * 18 * PI / 180; if (!a) return shape; var s = Math.sin(a), k = Math.cos(a), X = -110, Y = 144;
+    function turn(x, y) { return [x * k - y * s, x * s + y * k]; }
+    return shape.map(function (p) { if (p[0] > -88 || p[1] > 118) return p; var q = turn(p[0] - X, p[1] - Y), i = turn(p[2], p[3]), o = turn(p[4], p[5]); return [X + q[0], Y + q[1], i[0], i[1], o[0], o[1]]; });
+  }
   function drawEndB(c, f, v, shape, col) {
     c.save(); c.translate(mixN(968, 962.8, clamp((f - 466) / 12, 0, 1)), dropY(f, v)); var s = val(SIZE, f); c.scale(s, s); c.rotate(val(ROT, f) * PI / 180);
     trace(c, shape || mixShape(D.B, D.BAI, val(ARM, f))); c.fillStyle = col; c.fill(); c.restore();
+  }
+
+  /* ---------- 7. 字：跟著迴紋針走（Arial Black，字高 = 線的粗細） ----------
+     Adaptable 黏在箭頭的尖端；Persistent 排在線頭前面，跟著迴圈跑；Reliable 掉進 B 裡，被夾住 */
+  var FONT = '"Arial Black", "Archivo Black", Arial, sans-serif', WORDS = ['Adaptable', 'Persistent', 'Reliable'];
+  function type(c, px) { c.font = '900 ' + px + 'px ' + FONT; c.textBaseline = 'alphabetic'; }
+  // 迴紋針最右邊（side = 1）或最左邊（side = -1）的尖端
+  function tip(f, side) {
+    var A = slingAt(f), b = 1, i, p, L = LINE / 2; for (i = 1; i < A.length - 1; i++) if (A[i][0] * side > A[b][0] * side + .5) b = i;
+    p = A[b]; var q = A[b - 1], r = A[b + 1], x1 = q[0] - p[0], y1 = q[1] - p[1], x2 = r[0] - p[0], y2 = r[1] - p[1], co = (x1 * x2 + y1 * y2) / (Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1);
+    var bent = Math.abs(p[3]) + Math.abs(p[5]) > 4, sharp = bent ? 1 : Math.max(.3, Math.sqrt(Math.max(0, (1 - co) / 2)));
+    return p[0] + side * L / sharp;
+  }
+  // 字的左緣要放哪裡：從右邊滑進來 → 黏住右邊的尖端 → 被彈到左邊 → 從左邊滑出去
+  function adaptX(f, v, w) {
+    var gap = 18, R = CLIP[0] + tip(f, 1) + gap, Lx = CLIP[0] + tip(f, -1) - gap - w, out = v.w / 2 + 60;
+    if (f < 45) return mixN(960 + out + (v.tall ? 260 : 0), R, ease((f - 38) / 7, .2, .7));
+    if (f < 66) return R;
+    if (f < 72) return mixN(CLIP[0] + tip(66, 1) + gap, Lx, ease((f - 66) / 6, .4, .6));
+    if (f < 86) return Lx;
+    return mixN(Lx, 960 - out - w - (v.tall ? 260 : 0), ease((f - 86) / 8, .6, .3));
+  }
+  // 直式螢幕比較窄：字在右邊時整個往左讓，字在左邊時往右讓
+  function pan(f, v) { return v.tall ? val([[36, 0, 33, 50], [46, -215, 60, 50], [66, -215, 33, 40], [72, 150, 60, 50], [86, 150, 33, 50], [96, 0, 60, 33]], f) : 0; }
+  function adaptable(c, f, v) {
+    if (f < 38 || f > 94) return; var px = v.tall ? 41 : LINE / .716; type(c, px); var w = c.measureText(WORDS[0]).width;
+    c.save(); c.globalCompositeOperation = 'difference'; c.fillStyle = WHITE; c.fillText(WORDS[0], adaptX(f, v, w), CLIP[1] + px * .358); c.restore();      // 壓到線的時候黑白反過來
+  }
+  function persistent(c, f, v) {
+    if (f < 125 || f > 179) return; var px = LINE / .716, word = WORDS[1], pts = spiral(1e7, loopReach(v) + PITCH * 4), at = loopLen(f, v) + 12, i, n = 1; type(c, px);
+    if (f < 131) { var A = toLoop(f), e = A[A.length - 1]; }
+    c.fillStyle = BLACK;
+    for (i = 0; i < word.length; i++) {
+      if (f < 131 && f < 126 + i * .5) break;
+      var adv = c.measureText(word.slice(0, i + 1)).width - c.measureText(word.slice(0, i)).width, pos = at + adv / 2, run = 0, k; at += adv;
+      for (k = 1; k < pts.length; k++) { var d = Math.abs(pts[k][0] - pts[k - 1][0]) + Math.abs(pts[k][1] - pts[k - 1][1]); if (run + d >= pos) break; run += d; }
+      if (k >= pts.length) break;
+      var a = pts[k - 1], b = pts[k], u = (pos - run) / d;
+      c.save(); c.translate(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + (e ? e[1] + CLIP[1] - 424 : 0)); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); c.fillText(word[i], -adv / 2, px * .358); c.restore();
+    }
+  }
+  function reliable(c, f, v) {                             // 座標跟 B 一樣，紙掉下去時一起掉
+    if (f < 440.6) return; var s = .656, y = dropY(Math.min(f, 456), v); type(c, 100); var px = 222 / c.measureText(WORDS[2]).width * 100;
+    var fall = val([[440.6, -620, 33, 60], [443.6, 0, 20, 30], [444.3, -26, 60, 60], [445, 0, 40, 33]], f), in_ = val([[447, 0, 33, 35], [448.8, 1.1, 70, 50], [449.8, 1, 60, 33]], f);
+    c.save(); c.translate(968, y); c.scale(s, s); c.translate(mixN(-116, -6, in_), mixN(-32, 10, in_) + fall); c.rotate(mixN(72, -47, in_) * PI / 180);
+    type(c, px); c.fillStyle = BLACK; c.textAlign = 'center'; c.fillText(WORDS[2], 0, px * .358); c.restore();
   }
 
   /* ---------- 這一格是黑底還是白底 ---------- */
@@ -213,21 +270,21 @@
   function draw(c, f, v, dpr) {
     var dark = isDark(f), s = v.s * dpr, off = aside(f) * dpr;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = dark ? BLACK : WHITE; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    c.setTransform(s, 0, 0, s, c.canvas.width / 2 - 960 * s + v.dx * off, c.canvas.height / 2 - 540 * s + v.dy * off);
-    if (f < 113) drawWire(c, slingAt(f), dark ? WHITE : BLACK);
-    else if (f < 131) drawWire(c, toLoop(f), BLACK);
-    else if (f < 186) drawLoops(c, f, v);
+    c.setTransform(s, 0, 0, s, c.canvas.width / 2 - 960 * s + v.dx * off + pan(f, v) * s, c.canvas.height / 2 - 540 * s + v.dy * off);
+    if (f < 113) { drawWire(c, slingAt(f), dark ? WHITE : BLACK); adaptable(c, f, v); }
+    else if (f < 131) { drawWire(c, toLoop(f), BLACK); persistent(c, f, v); }
+    else if (f < 186) { drawLoops(c, f, v); persistent(c, f, v); }
     else if (f < 383) {
       if (f < 290) drawB1(c, f, true, v);
       else { var k = camera(f, v); drawCrowd(c, f, k, v); drawB1(c, f, false, v); }
     }
     if (f >= 352) {
       var t = f <= 426 ? 352 + (f - 352) * 95 / 74 : 447 + (f - 426), mv = paperMove(f, v);
-      if (f >= 418) drawEndB(c, f, v, f < 478 ? D.B : null, dark ? WHITE : BLACK);
+      if (f >= 418) drawEndB(c, f, v, f < 478 ? opened(D.B, f) : null, dark ? WHITE : BLACK);
       if (f < 477) {
         c.save(); c.translate(960, 540 + mv.y); c.rotate(mv.r * PI / 180); c.translate(-960, -540);
-        D.papers.forEach(function (p) { drawPaper(c, p, t, v); }); c.restore();
-        if (f >= 418) drawEndB(c, f, v, D.FRONT, BLACK);
+        D.papers.forEach(function (p) { drawPaper(c, p, t, v); }); reliable(c, f, v); c.restore();
+        if (f >= 418) drawEndB(c, f, v, opened(D.FRONT, f), BLACK);
       }
     }
   }

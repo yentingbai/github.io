@@ -179,13 +179,17 @@ body.dark { background: var(--black); color: var(--white); }
 .dark .rail button { color: #a8a8a8; }
 .dark .rail button:hover, .dark .rail button.on { color: var(--white); }
 .paper-on .rail { opacity: 0; pointer-events: none; }
-.paper { position: absolute; z-index: 2; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s; color: var(--black); display: flex; flex-direction: column; justify-content: space-between; }
+/* 自我介紹：寫在紙上，左邊中文、右邊英文。--t 是字的大小 */
+.paper { --t: clamp(13px, min(1.1vw, 1.9svh), 30px); position: absolute; z-index: 2; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s; color: var(--black); font-size: var(--t); }
 .paper.on { visibility: visible; opacity: 1; }
-.paper h2 { font-size: clamp(38px, 7.6vw, 220px); }
-.paper h2 span { font-size: .3em; }
-.paper-lead { font-size: clamp(17px, 1.75vw, 46px); line-height: 1.4; max-width: 34em; margin: auto 0; }
-.paper dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); border-top: var(--line); padding-top: 12px; }
-.paper dt { color: var(--gray-3); }
+.row { display: grid; grid-template-columns: 6.2em 7em minmax(0, 1fr) minmax(0, 1fr); gap: 0 2em; padding: .7em 0 1.35em; border-top: var(--line); }
+.row h2 { font-size: 1em; line-height: 1.5; letter-spacing: -.01em; }
+.row > p { text-wrap: pretty; }
+.row > p[lang] { grid-column: 3; }
+.row p[lang] { line-height: 1.7; }
+.row ul { grid-column: 2 / -1; list-style: none; margin: 0; padding: 0; }
+.row li { display: grid; grid-template-columns: 7em minmax(0, 1fr) minmax(0, 1fr); gap: 0 2em; padding-bottom: .35em; }
+.row li span { color: var(--gray-3); white-space: nowrap; }
 .film-end { position: absolute; inset: auto var(--gap) calc(5svh + var(--bar)); z-index: 3; display: flex; justify-content: space-between; gap: 12px var(--gap); flex-wrap: wrap; visibility: hidden; opacity: 0; transition: opacity .3s; }
 .film-end.on { visibility: visible; opacity: 1; }
 .film-end .big-link { font-size: clamp(22px, 3.4vw, 96px); }
@@ -218,11 +222,13 @@ body.dark { background: var(--black); color: var(--white); }
   .page-title { font-size: 21vw; }
   .p-title, .big-link, .p-next strong { font-size: 11vw; }
   .film-end .big-link { font-size: 5.4vw; }
+  .paper { --t: 15px; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row h2, .row ul { grid-column: 1 / -1; padding-bottom: .5em; }
+  .row > p[lang] { grid-column: 1; }
+  .row li { grid-template-columns: 7em minmax(0, 1fr); padding-bottom: .7em; } .row li p { grid-column: 2; }
   .p-info dl { grid-column: 1 / 6; }
   .p-text { grid-column: 7 / 13; font-size: 21px; }
-  .paper h2 { font-size: 12vw; }
-  .paper h2 span { display: block; font-size: 26px; margin-top: 12px; }
-  .paper-lead { font-size: 3.5vw; }
 }
 
 /* 手機直放 */
@@ -239,10 +245,11 @@ body.dark { background: var(--black); color: var(--white); }
   .pan img { width: auto; max-width: none; height: 54svh; }
   .cap { right: 0; max-width: none; }
   .cap h2 span { display: block; font-size: 19px; line-height: 1.2; margin: 10px 0 0 .1em; }
-  .paper h2 { font-size: 12.6vw; }
-  .paper h2 span { display: block; font-size: 20px; margin-top: 8px; }
-  .paper dl { grid-template-columns: 1fr; gap: 8px; }
-  .paper dl div { display: grid; grid-template-columns: 6em 1fr; }
+  .paper { --t: 12px; }
+  .row { display: block; padding: 7px 0 12px; }
+  .row p[lang] { line-height: 1.55; } .row p:not([lang]) { line-height: 1.35; }
+  .row > p + p { margin-top: 5px; }
+  .row li { grid-template-columns: 6.6em minmax(0, 1fr); gap: 0 8px; padding-bottom: 5px; } .row li p { grid-column: 2; }
   .film-end { flex-direction: column; gap: 8px; }
   .film-end .big-link { font-size: 11vw; }
   .p-info { margin-bottom: 84px; }
@@ -259,8 +266,8 @@ body.dark { background: var(--black); color: var(--white); }
   .p-images figure:first-of-type { padding-top: 60px; }
   .cap { max-width: 40vw; padding: 12px 16px calc(14px + var(--bar)) max(var(--gap), env(safe-area-inset-left)); }
   .cap h2 span { display: inline-block; }
-  .paper h2 { font-size: 40px; }
-  .paper-lead { font-size: 15px; max-width: none; }
+  .paper { --t: 12px; }
+  .row { grid-template-columns: 5.6em 6.4em minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; } .row li { grid-template-columns: 6.4em minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
   .film-end { width: 38vw; flex-direction: column; }
 }
 

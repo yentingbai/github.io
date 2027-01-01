@@ -39,7 +39,8 @@
 | 新增、刪除、排序作品，改作品文字 | `data/projects.js` |
 | 換圖片 | 放進 `images/`，再到 `data/projects.js` 改檔名（建議寬 1600 到 2000 px 的 jpg） |
 | 顏色、字體、間距 | `css/style.css` 最上面的 `:root` |
-| 關於我的文字、關鍵字（現在先收起來） | `index.html` 的「2.0 關於我」那一段註解 |
+| 關於我的三個字（Adaptable、Persistent、Reliable） | `js/film.js` 的 `WORDS`；停留多久在 `js/about.js` 的 `ROUTE` |
+| 關於我紙上的自我介紹（中英並排） | `index.html` 的「自我介紹」那一段；字的大小在 `css/style.css` 的 `.paper`（`--t`） |
 | 關於我每一段停多久 | `js/about.js` 的 `ROUTE` |
 | 影片的形狀和動作 | `js/film.js`（形狀數據在 `js/shapes.js`） |
 

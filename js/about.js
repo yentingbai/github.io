@@ -7,11 +7,12 @@
    ------------------------------------------------------------------ */
 (function () {
   var ROUTE = [
-    [0, 0], [.5, 0], [.8, 23], [1.6, 60], [1.75, 65], [1.85, 113], [2.4, 113],      // 普通 → 拉開、彈回
-    [2.55, 131], [3.7, 180], [3.85, 190],                                          // 迴圈
-    [4.3, 214], [4.8, 236], [5.3, 260], [5.8, 280], [6.3, 304], [6.6, 316],        // 細節 → 拉遠
-    [7.4, 352], [8.6, 420], [8.9, 442], [9.2, 455],                                // 翻面 → 紙張 → 夾好的紙
-    [9.6, 480], [9.9, 490], [10.1, 530], [11, 552], [11.1, 580], [12.2, 636]   // 放開 → 白 → 回到 B
+    [0, 0], [.5, 0], [.8, 23], [1.3, 44], [2.1, 65],                                // 普通 → 拉開：Adaptable 黏在右邊
+    [2.25, 73], [2.75, 85], [2.95, 113], [3.25, 113],                              // 彈到左邊 → 恢復
+    [3.4, 131], [3.75, 131], [6.9, 165], [7.6, 180], [7.75, 190],                  // 迴圈：Persistent 跟著線頭跑
+    [8.2, 214], [8.7, 236], [9.2, 260], [9.7, 280], [10.2, 304], [10.5, 316],      // 細節 → 拉遠
+    [11.3, 352], [12.5, 420], [12.7, 438], [13.9, 450], [16.1, 455],               // 翻面 → 紙張 → Reliable 掉進 B 裡，被夾住
+    [16.5, 480], [16.8, 490], [17, 530], [17.9, 552], [18, 580], [19.1, 636]       // 450 到 455 停著讀自我介紹 → 放開 → 白 → 回到 B
   ];
   var CAPS = { ordinary: [0, 22], contrast: [23, 114], persistent: [131, 186], malleable: [186, 304], distinct: [306, 353], reliable: [353, 440], bai: [505, 561] };
   var PAPER = [441, 473], END = 582;
@@ -37,9 +38,11 @@
     if (end) end.classList.toggle('on', cur >= END);
     if (paper) paper.classList.toggle('on', on);
     if (paper && on) {                                                    // 文字貼在紙上，紙掉下去時一起掉
-      var r = F.paperRect(v), a = v.toPage(r.x, r.y), m = F.paperMove(cur, v), pad = Math.max(16, z.w * .022), top = 200 * v.s;
+      var r = F.paperRect(v), a = v.toPage(r.x, r.y), m = F.paperMove(cur, v), pad = Math.max(16, z.w * .022), top = 208 * v.s;
       paper.style.left = a[0] + 'px'; paper.style.top = a[1] + 'px'; paper.style.width = r.w * v.s + 'px'; paper.style.height = z.h - bar - a[1] + 'px';
       paper.style.padding = top + 'px ' + pad + 'px ' + pad + 'px';
+      var inn = paper.firstElementChild, over = inn.offsetHeight - (paper.clientHeight - top - pad);      // 螢幕太矮放不下的時候，往下滑文字會跟著往上捲
+      inn.style.transform = over > 0 ? 'translateY(' + -over * F.clamp((cur - 450.4) / 4, 0, 1) + 'px)' : ''; paper.style.clipPath = over > 0 ? 'inset(' + (top - 6) + 'px 0 0)' : '';
       paper.style.transform = m.y || m.r ? 'translateY(' + m.y * v.s + 'px) rotate(' + m.r + 'deg)' : '';
     }
   }
@@ -69,4 +72,5 @@
   [].forEach.call(rail, function (b) { b.onclick = function () { scrollTo({ top: film.offsetTop + JUMP[b.dataset.to] / LAST * (film.offsetHeight - pane.offsetHeight), behavior: S.reduce ? 'auto' : 'smooth' }); }; });
   S.views.about = { show: function () { layout(); cur = null; mouse = null; }, hide: function () { body.classList.remove('dark', 'paper-on'); rest.style.opacity = rest.style.visibility = ''; } };
   addEventListener('resize', layout); requestAnimationFrame(step);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawn = null; });      // 字型載好再畫一次
 })();
